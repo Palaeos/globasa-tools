@@ -1,0 +1,3853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- "server": Flask (Word Viewer.py). export_word_viewer_site.py rewrites it to
+     "static" for the GitHub Pages build, where data comes from data/*.json. -->
+<meta name="wv-mode" content="static">
+<title>Globasa Word Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Serif+Devanagari:wght@400;500;700&family=Noto+Serif+Bengali:wght@400;500;700&family=Noto+Serif+Tamil:wght@400;500;700&family=Noto+Serif+Telugu:wght@400;500;700&family=Noto+Serif+Kannada:wght@400;500;700&family=Noto+Serif+Malayalam:wght@400;500;700&family=Noto+Serif+Gujarati:wght@400;500;700&family=Noto+Serif+Gurmukhi:wght@400;500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+JP:wght@400;500;700&family=Noto+Serif+SC:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Source Sans 3 — self-hosted variable font with true OpenType smcp/c2sc glyphs.
+   Google Fonts strips smcp during subsetting, so we serve the full font locally. */
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('fonts/SourceSans3/SourceSans3VF-Upright.otf.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('fonts/SourceSans3/SourceSans3VF-Italic.otf.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Dushan Musa Alphabet';
+  src: url('fonts/Unknown Vendor/OpenType/Dushan Musa Alphabet/Dushan_Musa_Alphabet_Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Dushan Musa Alphabet';
+  src: url('fonts/Unknown Vendor/OpenType/Dushan Musa Alphabet/Dushan_Musa_Alphabet_Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Dushan Musa Alphabet';
+  src: url('fonts/Unknown Vendor/OpenType/Dushan Musa Alphabet/Dushan_Musa_Alphabet_Italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Dushan Musa Alphabet';
+  src: url('fonts/Unknown Vendor/OpenType/Dushan Musa Alphabet/Dushan_Musa_Alphabet_Bold_Italic.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+}
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --font-serif: 'Libre Baskerville', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+  --font-sans: 'Open Sans', system-ui, sans-serif;
+  /* Source Sans 3 (variable) has true OpenType smcp glyphs for proper small caps */
+  --font-sans-sc: 'Source Sans 3', 'Open Sans', system-ui, sans-serif;
+  /* Noto Sans for Greek — polytonic diacritics preserved; Greek small caps
+     inherently drop diacritics (standard convention), so we use bold instead */
+  --font-greek: 'Noto Sans', system-ui, sans-serif;
+  /* CJK sans-serif — UI elements, labels, headings */
+  --font-cjk-ja: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', sans-serif;
+  --font-cjk-zh-hans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-cjk-zh-hant: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+  --font-cjk-ko: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  /* CJK serif (Ming/Song) — translations, examples, etymology (matches Libre Baskerville) */
+  --font-cjk-ja-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'MS PMincho', 'Noto Serif JP', serif;
+  --font-cjk-zh-hans-serif: 'Songti SC', 'SimSun', 'Noto Serif SC', serif;
+  --font-cjk-zh-hant-serif: 'Songti TC', 'PMingLiU', 'Noto Serif TC', serif;
+  --font-cjk-ko-serif: 'Batang', 'AppleMyungjo', 'Noto Serif KR', serif;
+  /* Indic sans-serif — UI elements, labels, headings
+     (Noto Sans per script + OS system fallbacks: Nirmala UI on Windows, *Sangam MN on macOS) */
+  --font-indic-deva: 'Noto Sans Devanagari', 'Nirmala UI', 'Devanagari Sangam MN', sans-serif;
+  --font-indic-telu: 'Noto Sans Telugu', 'Nirmala UI', 'Telugu Sangam MN', sans-serif;
+  --font-indic-beng: 'Noto Sans Bengali', 'Nirmala UI', 'Bangla Sangam MN', sans-serif;
+  --font-indic-taml: 'Noto Sans Tamil', 'Nirmala UI', 'Tamil Sangam MN', sans-serif;
+  --font-indic-knda: 'Noto Sans Kannada', 'Nirmala UI', 'Kannada Sangam MN', sans-serif;
+  --font-indic-mlym: 'Noto Sans Malayalam', 'Nirmala UI', 'Malayalam Sangam MN', sans-serif;
+  --font-indic-gujr: 'Noto Sans Gujarati', 'Nirmala UI', 'Gujarati Sangam MN', sans-serif;
+  --font-indic-guru: 'Noto Sans Gurmukhi', 'Nirmala UI', 'Gurmukhi Sangam MN', sans-serif;
+  /* Indic serif — translations, examples, etymology (matches Libre Baskerville) */
+  --font-indic-deva-serif: 'Noto Serif Devanagari', serif;
+  --font-indic-telu-serif: 'Noto Serif Telugu', serif;
+  --font-indic-beng-serif: 'Noto Serif Bengali', serif;
+  --font-indic-taml-serif: 'Noto Serif Tamil', serif;
+  --font-indic-knda-serif: 'Noto Serif Kannada', serif;
+  --font-indic-mlym-serif: 'Noto Serif Malayalam', serif;
+  --font-indic-gujr-serif: 'Noto Serif Gujarati', serif;
+  --font-indic-guru-serif: 'Noto Serif Gurmukhi', serif;
+  --body-size: 18px;
+  --lh: 1.45;
+  --color-text: #333;
+  --color-muted: #666;
+  --color-bg: #fafafa;
+  --color-surface: #fff;
+  --color-border: #e0e0e0;
+  --color-link: #1a5fb4;
+  --color-noun-bg: #ffd9b3;
+  --color-verb-bg: #ffc078;
+  --color-adj-bg: #b2f2e8;
+  --color-vadv-bg: #a9c4e8;
+  --color-other-bg: #ebebeb;
+  --color-gender-te: #2d7d46;
+  --color-gender-to: #666;
+  --color-gender-mante: #c0392b;
+  --color-gender-femte: #7b2d8b;
+  --radius: 6px;
+  --max-width: 90ch;
+  --section-gap: 2rem;
+  /* Menalari-style header/footer */
+  --color-header-bg: #d5edcf;
+  --color-header-text: #2a5a1e;
+  --color-footer-bg: #1a3a6b;
+  --color-footer-text: #fff;
+  --color-search-btn: #4a8c3f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text: #e8e8e8;
+    --color-muted: #aaa;
+    --color-bg: #1a1a1a;
+    --color-surface: #252525;
+    --color-border: #444;
+    --color-link: #7cb4f8;
+    --color-noun-bg: #7a4a20;
+    --color-verb-bg: #7a5010;
+    --color-adj-bg: #1a5550;
+    --color-vadv-bg: #1a3560;
+    --color-other-bg: #333;
+    --color-gender-te: #52c97d;
+    --color-gender-to: #aaa;
+    --color-gender-mante: #e06060;
+    --color-gender-femte: #cf80e0;
+    --color-header-bg: #1e3318;
+    --color-header-text: #b0d8a8;
+    --color-footer-bg: #0e1f3d;
+    --color-footer-text: #ccc;
+    --color-search-btn: #3a6c30;
+  }
+}
+
+html { font-size: var(--body-size); }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: var(--lh);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+  flex: 1;
+  width: 100%;
+}
+
+a { color: var(--color-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ============================================================
+   Site Header (menalari-style)
+   ============================================================ */
+.site-header {
+  background: var(--color-header-bg);
+  text-align: center;
+  padding: 1rem 1rem 0;
+}
+.site-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.site-brand svg { height: 28px; width: 28px; }
+.site-title {
+  font-family: var(--font-sans);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-header-text);
+  letter-spacing: 0.01em;
+}
+.site-nav {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--color-header-text);
+  margin-bottom: 0.7rem;
+  letter-spacing: 0.02em;
+}
+.site-nav a {
+  color: var(--color-header-text);
+  text-decoration: none;
+}
+.site-nav a:hover { text-decoration: underline; }
+.site-nav a + a::before {
+  content: "\2022";
+  display: inline-block;
+  margin: 0 0.35em;
+  text-decoration: none;
+}
+
+/* Search area inside header */
+.header-search {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding-bottom: 0;
+}
+.header-search-row {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+}
+.header-search-row input {
+  flex: 1;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+}
+.header-search-row input:first-child {
+  border-start-start-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+  border-inline-end: none;
+}
+.header-search-row input:last-child {
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+.search-btn-row {
+  margin: 0 auto;
+}
+.search-btn-row button {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.45rem 2rem;
+  background: var(--color-search-btn);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  border-end-start-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+.search-btn-row button:hover { opacity: 0.9; }
+
+/* ============================================================
+   Site Footer (menalari-style)
+   ============================================================ */
+.site-footer {
+  background: var(--color-footer-bg);
+  text-align: center;
+  padding: 0.6rem 1rem;
+}
+.site-footer .footer-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+/* ============================================================
+   Landing State (logo centered)
+   ============================================================ */
+.landing-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 0;
+}
+.landing-state svg {
+  width: 200px;
+  height: 200px;
+  opacity: 0.85;
+}
+.landing-state.hidden { display: none; }
+
+/* ============================================================
+   Search
+   ============================================================ */
+.search-wrap { position: relative; }
+
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0; right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  max-height: 20rem;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  display: none;
+}
+.suggestions.show { display: block; }
+.suggestion-item {
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+.suggestion-item:hover, .suggestion-item.active {
+  background: var(--color-link);
+  color: #fff;
+}
+.suggestion-item:hover .sug-via, .suggestion-item.active .sug-via {
+  color: rgba(255,255,255,0.7);
+}
+.sug-word { font-weight: 600; }
+.sug-via {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin-inline-start: 1em;
+  white-space: nowrap;
+}
+
+#searchGlb, #searchTrans {
+  flex: 1;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+#searchGlb {
+  border-start-start-radius: var(--radius);
+  border-inline-end: none;
+  direction: ltr;
+  text-align: start;
+}
+#searchTrans {
+  border-start-end-radius: var(--radius);
+}
+#searchGlb:focus, #searchTrans:focus { border-color: var(--color-link); }
+
+/* ============================================================
+   Language Selector (footer style)
+   ============================================================ */
+/* ============================================================
+   Language menu (Wikipedia-style, 2026-11-28). Full-support languages
+   (the word-list columns) sit apart from the sparse Menalari-extension ones.
+   ============================================================ */
+.lang-menu-wrap {
+  position: relative;
+  max-width: 42rem;
+  margin: 0.5rem auto 0;
+  padding-bottom: 0.7rem;
+}
+.lang-menu-btn {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--color-header-text) 35%, transparent);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--color-header-text);
+  cursor: pointer;
+}
+.lang-menu-btn:hover,
+.lang-menu-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--color-header-text) 10%, transparent); }
+.lang-menu-btn .lang-menu-icon { font-weight: 700; letter-spacing: -0.05em; }
+.lang-menu-btn .sel-2 { opacity: 0.75; }
+.lang-menu-panel {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - 0.4rem);
+  z-index: 50;
+  text-align: start;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+  padding: 0.9rem 1rem 1rem;
+  max-height: min(75vh, 40rem);
+  overflow-y: auto;
+}
+.lang-menu-search {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  margin-bottom: 0.8rem;
+}
+.lang-menu-heading {
+  font-family: var(--font-sans-sc);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  font-variant-caps: small-caps;
+  font-feature-settings: "smcp";
+  letter-spacing: 0.06em;
+  margin: 0 0 0.35rem;
+}
+.lang-menu-section + .lang-menu-section { margin-top: 0.9rem; }
+.lang-menu-section.full {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.lang-menu-note {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  margin: -0.1rem 0 0.5rem;
+}
+.lang-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.1rem 0.6rem;
+}
+.lang-menu-section.full .lang-menu-grid { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.lang-menu-group-label {
+  grid-column: 1 / -1;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+  margin-top: 0.45rem;
+}
+.lang-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  width: 100%;
+  text-align: start;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  padding: 0.22rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.lang-menu-section.full .lang-item {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--color-text);
+  padding: 0.35rem 0.5rem;
+}
+.lang-item .lang-cov {
+  margin-inline-start: auto;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.lang-item:hover, .lang-item.active { background: var(--color-bg); border-color: var(--color-border); color: var(--color-text); }
+.lang-item.selected-1 { background: #1a5fb4; border-color: #1a5fb4; color: #fff; }
+.lang-item.selected-2 { background: color-mix(in srgb, #1a5fb4 18%, var(--color-surface)); border-color: #1a5fb4; color: var(--color-text); }
+.lang-item .lang-rank {
+  font-size: 0.68rem;
+  font-weight: 700;
+  min-width: 1.1em;
+  text-align: center;
+}
+.lang-menu-empty { font-family: var(--font-sans); color: var(--color-muted); font-size: 0.9rem; }
+@media (max-width: 600px) {
+  .lang-menu-panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    top: auto;
+    max-height: 80vh;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+  .lang-menu-grid { grid-template-columns: 1fr; }
+  .lang-menu-section.full .lang-menu-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Variety views in a language's table header (DE | AT) and the mark on a
+   variety's own forms */
+.view-switch {
+  display: inline-flex;
+  margin-inline-start: 0.5em;
+  vertical-align: middle;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.view-switch button {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-caps: normal;
+  padding: 0.05rem 0.4rem;
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.view-switch button.active { background: #1a5fb4; color: #fff; }
+.variety-tag {
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  font-weight: 600;
+  margin-inline-start: 0.2em;
+  color: #1a5fb4;
+}
+
+/* Wiktionary senses marked for the English glosses */
+.eng-sense-item { font-family: var(--font-sans); margin: 0.25rem 0; line-height: 1.4; }
+.eng-sense-word { font-weight: 600; margin-inline-end: 0.6em; }
+.eng-sense-label { color: var(--color-link); text-decoration: none; }
+.eng-sense-label:hover { text-decoration: underline; }
+.eng-sense-label::after { content: " ↗"; font-size: 0.75em; }
+
+/* Footer: About note (credits, licences) */
+.site-about {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--color-footer-text);
+  opacity: 0.85;
+  line-height: 1.5;
+}
+.site-about a { color: inherit; }
+
+/* Script selector (inside content area) */
+.script-selector-wrap {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.script-selector-wrap .label {
+  font-family: var(--font-sans-sc);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  font-variant-caps: small-caps;
+  font-feature-settings: "smcp";
+  letter-spacing: 0.06em;
+  margin-inline-end: 0.3rem;
+}
+.script-btn {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  padding: 0.28rem 0.65rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.script-btn.selected-1 { background: #1a5fb4; color: #fff; border-color: #1a5fb4; }
+.script-btn:hover:not(.selected-1) { border-color: #999; }
+
+/* ============================================================
+   Word Heading
+   ============================================================ */
+.word-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-bottom: 1.2rem;
+  flex-wrap: wrap;
+}
+.word-title {
+  font-family: var(--font-sans);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.word-class {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+/* ============================================================
+   Entry Two-Column Grid
+   ============================================================ */
+.entry-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+}
+.entry-col-left { min-width: 0; }
+/* The sidebar hugs the etymology, but never past 20rem. A long etymology line
+   -- kroa's "Vietnamese  ngoe). kwasilexi - Fransesa (croa croa" -- used to size
+   the auto track past half the page, which squeezed the left track below the
+   translation table's minimum width, and the table then spilled out of its
+   column and printed over the etymology. Capped, the table always has room. */
+.entry-col-right { min-width: 14rem; max-width: 20rem; }
+@media (max-width: 48rem) {
+  .entry-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Globasa gender color on the heading */
+.gender-te   { color: var(--color-gender-te); }
+.gender-to   { color: var(--color-gender-to); }
+.gender-mante{ color: var(--color-gender-mante); }
+.gender-femte{ color: var(--color-gender-femte); }
+
+/* Anaphor labels */
+.anaphor-label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15em 0.45em;
+  border-radius: 3px;
+  margin-inline-start: 0.4em;
+  vertical-align: middle;
+  display: inline-block;
+  border: 1px solid;
+}
+.anaphor-te    { color: var(--color-gender-te);    border-color: var(--color-gender-te); }
+.anaphor-to    { color: var(--color-gender-to);    border-color: var(--color-gender-to); }
+.anaphor-mante { color: var(--color-gender-mante); border-color: var(--color-gender-mante); }
+.anaphor-femte { color: var(--color-gender-femte); border-color: var(--color-gender-femte); }
+
+/* Speaker button */
+.btn-audio {
+  font-size: 1.2rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-link);
+  padding: 0 0.2rem;
+  vertical-align: middle;
+  line-height: 1;
+}
+.btn-audio:hover { opacity: 0.7; }
+
+/* ============================================================
+   Image
+   ============================================================ */
+.word-image-wrap {
+  margin-bottom: var(--section-gap);
+}
+.word-image-wrap img {
+  height: 200px;
+  width: auto;
+  max-width: 100%;
+  border-radius: var(--radius);
+  display: block;
+}
+.word-image-wrap a { display: inline-block; }
+
+/* Images live in the translation table, one cell per PoS row, so each gloss is
+   printed exactly once with its own pictures beside it.
+
+   However many pictures a row has, they tile into ONE fixed box the size a
+   single image would occupy, so an illustrated row is never taller than a plain
+   one and a multi-sense word does not tower over its neighbours. The whole
+   gallery is one click away. */
+.cell-images { vertical-align: middle; }
+
+.img-tile {
+  display: grid;
+  gap: 2px;
+  width: 200px;
+  height: 150px;
+  max-width: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.img-tile.n1 { grid-template-columns: 1fr; }
+.img-tile.n2 { grid-template-columns: 1fr 1fr; }
+/* Three: one large on the left, two stacked on the right. */
+.img-tile.n3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.img-tile.n3 .img-tile-cell:first-child { grid-row: span 2; }
+.img-tile.n4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.img-tile-cell {
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+.img-tile-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.img-tile:hover .img-tile-cell img { opacity: 0.85; }
+.img-tile-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Expanded gallery */
+.img-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  cursor: zoom-out;
+  padding: 2rem 1rem;
+}
+.gallery-panel {
+  background: var(--color-bg, #fff);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  max-width: 92vw;
+  max-height: 88vh;
+  overflow-y: auto;
+  cursor: default;
+}
+.gallery-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.gallery-panel-heading { font-weight: 600; }
+.gallery-panel-close {
+  background: none;
+  border: none;
+  color: var(--color-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 0 0.25rem;
+  cursor: pointer;
+  margin-left: auto;
+}
+.gallery-panel-close:hover { color: inherit; }
+.gallery-panel-label {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--color-muted);
+  margin: 0.5rem 0 0.25rem;
+}
+.gallery-panel-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.gallery-panel-strip figure { margin: 0; }
+/* Credit line under each image; width 0 + min-width 100% keeps the figure as
+   wide as its picture however long the artist name is. */
+.gallery-panel-credit {
+  width: 0;
+  min-width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--color-muted);
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+.gallery-panel-credit a { color: inherit; }
+.img-tile { position: relative; }
+.img-tile-credit {
+  position: absolute;
+  inset-inline-end: 3px;
+  bottom: 3px;
+  z-index: 1;
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  pointer-events: none;
+}
+.gallery-panel-caption {
+  font-size: 0.82rem;
+  text-align: center;
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+}
+.gallery-panel-strip img {
+  height: 220px;
+  width: auto;
+  max-width: 100%;
+  border-radius: var(--radius);
+  display: block;
+}
+details.nsfw-wrap > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  user-select: none;
+}
+
+/* ============================================================
+   Translation Table
+   ============================================================ */
+/* Wide tables -- two languages plus a type column plus pictures -- scroll
+   inside their own column rather than overlapping the etymology beside them. */
+.trans-section { margin-bottom: var(--section-gap); overflow-x: auto; }
+
+.trans-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+}
+.trans-table th {
+  font-family: var(--font-sans-sc);
+  font-weight: 600;
+  font-size: 1rem;
+  font-variant-caps: small-caps;
+  font-feature-settings: "smcp";
+  letter-spacing: 0.06em;
+  padding: 0.4rem 0.65rem;
+  text-align: start;
+  border-bottom: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+.trans-table td {
+  padding: 0.55rem 0.65rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+.trans-table tr:last-child td { border-bottom: none; }
+
+/* PoS label cell */
+.cell-pos {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  min-width: 6rem;
+}
+.cell-verbtype {
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+  min-width: 7rem;
+}
+
+/* PoS row colors */
+.pos-noun      { background: var(--color-noun-bg); }
+.pos-verb      { background: var(--color-verb-bg); }
+.pos-adj       { background: var(--color-adj-bg); }
+.pos-vadv      { background: var(--color-vadv-bg); }
+.pos-other     { background: var(--color-other-bg); }
+
+/* Translation cells */
+.cell-trans { line-height: 1.85; }
+.cell-trans .trans-item {
+  display: inline-block;
+  background: rgba(255,255,255,0.45);
+  padding: 0.08em 0.4em;
+  border-radius: 3px;
+  margin: 0.1em 0.1em;
+}
+@media (prefers-color-scheme: dark) {
+  .cell-trans .trans-item { background: rgba(255,255,255,0.08); }
+}
+
+/* Gender display */
+sup em, sub em { font-style: italic; font-family: var(--font-sans); font-size: 0.72em; }
+sup { vertical-align: super; font-size: 0.75em; }
+sub { vertical-align: sub; font-size: 0.75em; }
+
+/* Bidi: per-cell embedding for mixed-direction table content */
+td[dir="rtl"], td[dir="ltr"] { unicode-bidi: embed; }
+
+/* Globasa content: always LTR regardless of page direction */
+.word-title,
+.example-glb,
+.construction-form,
+.etymology-compound,
+.derived-entry-word {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Arabic/Hebrew cursive: letter-spacing disconnects joined letters;
+   small-caps meaningless for Arabic script */
+:root[dir="rtl"] .section-heading,
+:root[dir="rtl"] .meta-label,
+:root[dir="rtl"] .cell-pos,
+:root[dir="rtl"] .cell-verbtype,
+:root[dir="rtl"] .trans-table th,
+:root[dir="rtl"] .lang-menu-heading,
+:root[dir="rtl"] .script-selector-wrap .label,
+:root[dir="rtl"] .search-btn-row button,
+:root[dir="rtl"] .site-nav {
+  letter-spacing: normal;
+  font-variant-caps: normal;
+  font-feature-settings: normal;
+}
+
+/* ============================================================
+   CJK typography: Chinese, Japanese, Korean
+   — Higher line-height (1.7 vs 1.45) for dense ideographic strokes
+   — Suppress letter-spacing/small-caps (no case distinction in CJK)
+   — Proper font stacks per script region
+   — text-autospace for CJK–Latin junctions
+   ============================================================ */
+body.lang-cjk {
+  --lh: 1.7;
+  text-autospace: ideograph-alpha ideograph-numeric;
+  line-break: strict;
+  text-spacing-trim: space-first allow-end;
+}
+body.lang-ja { font-family: 'Open Sans', var(--font-cjk-ja); }
+body.lang-zh-hans { font-family: 'Open Sans', var(--font-cjk-zh-hans); }
+body.lang-zh-hant { font-family: 'Open Sans', var(--font-cjk-zh-hant); }
+body.lang-ko { font-family: 'Open Sans', var(--font-cjk-ko); word-break: keep-all; }
+
+/* CJK: no letter-spacing or small-caps (no case distinction);
+   semibold (600) instead of bold (700) — dense CJK strokes look heavy at 700 */
+body.lang-cjk .section-heading,
+body.lang-cjk .meta-label,
+body.lang-cjk .cell-pos,
+body.lang-cjk .cell-verbtype,
+body.lang-cjk .trans-table th,
+body.lang-cjk .lang-menu-heading,
+body.lang-cjk .script-selector-wrap .label,
+body.lang-cjk .search-btn-row button,
+body.lang-cjk .site-nav {
+  letter-spacing: normal;
+  font-variant-caps: normal;
+  font-feature-settings: normal;
+  font-weight: 600;
+}
+
+/* CJK content: 5% size boost — ideographs pack more strokes per em than Latin,
+   appearing visually smaller at the same nominal size.
+   Weight 500 — CJK serif (Ming/Song) has high stroke contrast; thin horizontals
+   get wispy at screen sizes, so nudge above regular (400) for legibility */
+body.lang-cjk .cell-trans,
+body.lang-cjk .meta-value,
+body.lang-cjk .construction-trans,
+body.lang-cjk .example-trans {
+  font-size: 1.05em;
+  font-weight: 500;
+}
+
+/* CJK mixed content: prevent long Latin words/URLs from overflowing */
+body.lang-cjk .cell-trans,
+body.lang-cjk .example-glb {
+  overflow-wrap: anywhere;
+}
+
+/* CJK content: serif CJK (Ming/Song) for translations, examples, etymology
+   — matches Libre Baskerville used for Latin content text */
+body.lang-ja .cell-trans,
+body.lang-ja .example-glb,
+body.lang-ja .example-trans,
+body.lang-ja .etymology-table,
+body.lang-ja .construction-item,
+body.lang-ja .meta-value { font-family: var(--font-serif), var(--font-cjk-ja-serif); }
+
+body.lang-zh-hans .cell-trans,
+body.lang-zh-hans .example-glb,
+body.lang-zh-hans .example-trans,
+body.lang-zh-hans .etymology-table,
+body.lang-zh-hans .construction-item,
+body.lang-zh-hans .meta-value { font-family: var(--font-serif), var(--font-cjk-zh-hans-serif); }
+
+body.lang-zh-hant .cell-trans,
+body.lang-zh-hant .example-glb,
+body.lang-zh-hant .example-trans,
+body.lang-zh-hant .etymology-table,
+body.lang-zh-hant .construction-item,
+body.lang-zh-hant .meta-value { font-family: var(--font-serif), var(--font-cjk-zh-hant-serif); }
+
+body.lang-ko .cell-trans,
+body.lang-ko .example-glb,
+body.lang-ko .example-trans,
+body.lang-ko .etymology-table,
+body.lang-ko .construction-item,
+body.lang-ko .meta-value { font-family: var(--font-serif), var(--font-cjk-ko-serif); }
+
+/* ============================================================
+   Greek typography (Ancient Greek / polytonic)
+   — Noto Sans for proper polytonic diacritics
+   — Greek small caps INHERENTLY drop diacritics (standard convention),
+     so we suppress smcp and use bold for heading distinction instead
+   ============================================================ */
+body.lang-grc { font-family: var(--font-greek); }
+body.lang-grc .cell-trans { font-family: var(--font-serif), var(--font-greek); }
+
+/* Suppress small caps for Greek — diacritics would be lost */
+body.lang-grc .section-heading,
+body.lang-grc .meta-label,
+body.lang-grc .cell-pos,
+body.lang-grc .cell-verbtype,
+body.lang-grc .trans-table th,
+body.lang-grc .lang-menu-heading,
+body.lang-grc .script-selector-wrap .label,
+body.lang-grc .search-btn-row button,
+body.lang-grc .site-nav {
+  font-family: var(--font-greek);
+  font-variant-caps: normal;
+  font-feature-settings: normal;
+}
+
+/* ============================================================
+   Indic typography: Devanagari, Telugu, Bengali, Tamil, etc.
+   — Higher line-height for tall conjuncts, matras, and vowel marks
+   — Suppress letter-spacing (breaks Devanagari shirorekha / headline
+     bar; unnecessary for other Indic scripts) and small-caps (no
+     case distinction in any Indic script)
+   — Noto Sans per-script font stacks via Google Fonts
+   ============================================================ */
+body.lang-indic {
+  --lh: 1.7;
+}
+/* Telugu and Kannada have tall stacking conjuncts — need extra height */
+body.lang-telu, body.lang-knda {
+  --lh: 1.8;
+}
+
+body.lang-deva { font-family: 'Open Sans', var(--font-indic-deva); }
+body.lang-telu { font-family: 'Open Sans', var(--font-indic-telu); }
+body.lang-beng { font-family: 'Open Sans', var(--font-indic-beng); }
+body.lang-taml { font-family: 'Open Sans', var(--font-indic-taml); }
+body.lang-knda { font-family: 'Open Sans', var(--font-indic-knda); }
+body.lang-mlym { font-family: 'Open Sans', var(--font-indic-mlym); }
+body.lang-gujr { font-family: 'Open Sans', var(--font-indic-gujr); }
+body.lang-guru { font-family: 'Open Sans', var(--font-indic-guru); }
+
+/* Indic: no letter-spacing or small-caps (no case distinction;
+   letter-spacing breaks Devanagari shirorekha);
+   semibold (600) — complex Indic conjuncts look heavy at 700 */
+body.lang-indic .section-heading,
+body.lang-indic .meta-label,
+body.lang-indic .cell-pos,
+body.lang-indic .cell-verbtype,
+body.lang-indic .trans-table th,
+body.lang-indic .lang-menu-heading,
+body.lang-indic .script-selector-wrap .label,
+body.lang-indic .search-btn-row button,
+body.lang-indic .site-nav {
+  letter-spacing: normal;
+  font-variant-caps: normal;
+  font-feature-settings: normal;
+  font-weight: 600;
+}
+
+/* Indic content: 5% size boost — complex conjuncts and matras need
+   more pixels than Latin to remain legible.
+   Weight 500 — Indic serif fonts share the high-contrast stroke issue */
+body.lang-indic .cell-trans,
+body.lang-indic .meta-value,
+body.lang-indic .construction-trans,
+body.lang-indic .example-trans {
+  font-size: 1.05em;
+  font-weight: 500;
+}
+
+/* Indic mixed content: prevent long Latin words from overflowing */
+body.lang-indic .cell-trans,
+body.lang-indic .example-glb {
+  overflow-wrap: anywhere;
+}
+
+/* Indic content: Noto Serif per script for translations, examples, etymology
+   — matches Libre Baskerville used for Latin content text */
+body.lang-deva .cell-trans,
+body.lang-deva .example-glb,
+body.lang-deva .example-trans,
+body.lang-deva .etymology-table,
+body.lang-deva .construction-item,
+body.lang-deva .meta-value { font-family: var(--font-serif), var(--font-indic-deva-serif); }
+
+body.lang-telu .cell-trans,
+body.lang-telu .example-glb,
+body.lang-telu .example-trans,
+body.lang-telu .etymology-table,
+body.lang-telu .construction-item,
+body.lang-telu .meta-value { font-family: var(--font-serif), var(--font-indic-telu-serif); }
+
+body.lang-beng .cell-trans,
+body.lang-beng .example-glb,
+body.lang-beng .example-trans,
+body.lang-beng .etymology-table,
+body.lang-beng .construction-item,
+body.lang-beng .meta-value { font-family: var(--font-serif), var(--font-indic-beng-serif); }
+
+body.lang-taml .cell-trans,
+body.lang-taml .example-glb,
+body.lang-taml .example-trans,
+body.lang-taml .etymology-table,
+body.lang-taml .construction-item,
+body.lang-taml .meta-value { font-family: var(--font-serif), var(--font-indic-taml-serif); }
+
+body.lang-knda .cell-trans,
+body.lang-knda .example-glb,
+body.lang-knda .example-trans,
+body.lang-knda .etymology-table,
+body.lang-knda .construction-item,
+body.lang-knda .meta-value { font-family: var(--font-serif), var(--font-indic-knda-serif); }
+
+body.lang-mlym .cell-trans,
+body.lang-mlym .example-glb,
+body.lang-mlym .example-trans,
+body.lang-mlym .etymology-table,
+body.lang-mlym .construction-item,
+body.lang-mlym .meta-value { font-family: var(--font-serif), var(--font-indic-mlym-serif); }
+
+body.lang-gujr .cell-trans,
+body.lang-gujr .example-glb,
+body.lang-gujr .example-trans,
+body.lang-gujr .etymology-table,
+body.lang-gujr .construction-item,
+body.lang-gujr .meta-value { font-family: var(--font-serif), var(--font-indic-gujr-serif); }
+
+body.lang-guru .cell-trans,
+body.lang-guru .example-glb,
+body.lang-guru .example-trans,
+body.lang-guru .etymology-table,
+body.lang-guru .construction-item,
+body.lang-guru .meta-value { font-family: var(--font-serif), var(--font-indic-guru-serif); }
+
+/* ============================================================
+   Tag browser
+   ============================================================ */
+#tagBrowser {
+  /* Break out of .container max-width to span full viewport */
+  max-width: none;
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+  padding: 0 2rem;
+}
+.tag-browser-heading {
+  font-family: var(--font-sans-sc);
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-caps: small-caps;
+  font-feature-settings: "smcp";
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+  color: var(--color-text);
+}
+.tag-browser-words {
+  margin-bottom: var(--section-gap);
+  columns: 4 16rem;
+  column-gap: 1.5rem;
+}
+.tag-browser-words .derived-entry {
+  break-inside: avoid;
+  margin-bottom: 0.6rem;
+}
+/* Compact PoS abbreviation in mini tables within tag browser */
+.tag-browser-words .mini-trans .cell-pos {
+  font-size: 0.72rem;
+  padding: 0.2rem 0.35rem;
+}
+/* Mini translation table (compact, no header, shrink-to-fit) */
+.mini-trans { font-size: 0.9rem; width: auto; }
+.mini-trans .cell-pos { font-size: 0.78rem; min-width: auto; }
+.mini-trans td { padding: 0.3rem 0.5rem; }
+
+/* Clickable tag chips */
+a.chip.tag-link {
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.12s;
+}
+a.chip.tag-link:hover {
+  background: var(--color-link);
+  color: #fff;
+  border-color: var(--color-link);
+}
+
+/* ============================================================
+   Section Separator (horizontal rule)
+   ============================================================ */
+.section-rule {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: var(--section-gap) 0 0.8rem;
+}
+
+/* ============================================================
+   Collapsible [+]/[-] Toggle
+   ============================================================ */
+.toggle-btn {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0 0.35em;
+  cursor: pointer;
+  vertical-align: middle;
+  margin-inline-start: 0.3em;
+  line-height: 1.4;
+}
+.toggle-btn:hover { border-color: #999; }
+.collapsible-body { display: none; }
+.collapsible-body.open { display: block; }
+
+/* ============================================================
+   Constructions
+   ============================================================ */
+.constructions-section { margin-bottom: var(--section-gap); }
+.section-heading {
+  font-family: var(--font-sans-sc);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-caps: small-caps;
+  font-feature-settings: "smcp";
+  letter-spacing: 0.07em;
+  color: var(--color-muted);
+  margin-bottom: 0.6rem;
+}
+.construction-item {
+  display: flex;
+  gap: 1.2rem;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-serif);
+}
+.construction-form {
+  font-weight: 700;
+  white-space: nowrap;
+  min-width: 14ch;
+}
+.construction-trans { color: var(--color-muted); font-style: italic; font-size: 0.93rem; }
+.slot-label { font-size: 0.72em; vertical-align: super; font-family: var(--font-sans); }
+
+/* ============================================================
+   Metadata
+   ============================================================ */
+.meta-section {
+  margin-bottom: var(--section-gap);
+  display: grid;
+  gap: 0.6rem;
+}
+.meta-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.meta-label {
+  font-family: var(--font-sans-sc);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-caps: small-caps;
+  font-feature-settings: "smcp";
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.meta-value { font-family: var(--font-serif); }
+.chip {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 20px;
+  background: var(--color-other-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+/* ============================================================
+   Etymology
+   ============================================================ */
+.etymology-section { margin-bottom: var(--section-gap); }
+.etymology-table {
+  border-collapse: collapse;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+.etymology-table td { padding: 0.15em 0.6em 0.15em 0; vertical-align: baseline; }
+.etym-lang {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.etym-val { color: var(--color-muted); overflow-wrap: break-word; }
+.etymology-compound {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  padding: 0.3em 0;
+}
+.etym-plus {
+  color: var(--color-muted);
+  margin: 0 0.15em;
+}
+
+/* ============================================================
+   Derived Words
+   ============================================================ */
+.derived-section { margin-bottom: var(--section-gap); }
+.derived-link-inline {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--color-link);
+  border-radius: var(--radius);
+}
+.derived-details {
+  margin-top: 0.8rem;
+}
+.derived-entry {
+  margin-bottom: 1rem;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 3px solid var(--color-border);
+}
+.derived-entry-word {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+  cursor: pointer;
+  color: var(--color-link);
+}
+.derived-entry-word:hover { text-decoration: underline; }
+.derived-entry .trans-table { font-size: 0.92rem; }
+.derived-loading {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+/* ============================================================
+   Example Sentences
+   ============================================================ */
+.examples-section { margin-bottom: var(--section-gap); }
+.example-item {
+  margin-bottom: 1.2rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--color-border);
+}
+.example-glb {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+.example-glb span[title] { cursor: help; border-bottom: 1px dotted var(--color-muted); }
+.example-glb strong { font-weight: 700; }
+.example-trans {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--color-muted);
+  margin-bottom: 0.2rem;
+}
+.example-lang-tag {
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  letter-spacing: 0.03em;
+}
+.example-source {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+/* ============================================================
+   Sound Effect
+   ============================================================ */
+.sound-section { margin-bottom: var(--section-gap); }
+.sound-section audio { display: block; margin-bottom: 0.3rem; }
+.sound-attr { font-family: var(--font-sans); font-size: 0.78rem; color: var(--color-muted); }
+
+/* ============================================================
+   Footer link
+   ============================================================ */
+.footer-link { font-family: var(--font-sans); font-size: 0.88rem; color: var(--color-muted); margin-bottom: 2rem; }
+
+/* ============================================================
+   Status / Error
+   ============================================================ */
+#status { color: var(--color-muted); font-family: var(--font-sans); font-size: 0.9rem; margin-top: 1rem; }
+#result { display: none; }
+
+/* Musa script font override */
+body.script-musa .word-title,
+body.script-musa .example-glb,
+body.script-musa .derived-list a,
+body.script-musa .construction-form,
+body.script-musa .etymology-compound a,
+body.script-musa .sug-word {
+  font-family: 'Dushan Musa Alphabet', sans-serif;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     Header
+     ============================================================ -->
+<header class="site-header">
+  <div class="site-brand">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 0 100 75" width="28" height="28">
+      <circle cx="78.75" cy="37.5" r="32.48" fill="#fff"/>
+      <g fill="#008113"><path d="M62.5 9.37a18.78 18.78 0 0 1 32.5 0c-6.7 0-12.9 3.58-16.25 9.37a18.78 18.78 0 0 0-16.24-9.37"/><path d="M95 9.37a18.85 18.85 0 0 1 18.74 18.76c0 3.3-.86 6.52-2.5 9.37a18.79 18.79 0 0 0-16.25-9.37 18.78 18.78 0 0 0 0-18.76"/><path d="M111.23 37.5a18.77 18.77 0 0 1 2.51 9.37 18.85 18.85 0 0 1-18.75 18.76 18.78 18.78 0 0 0 0-18.76c6.7 0 12.9-3.58 16.24-9.37"/><path d="M95 65.63a18.78 18.78 0 0 1-32.5 0c6.7 0 12.9-3.57 16.25-9.37a18.78 18.78 0 0 0 16.24 9.37"/><path d="M62.5 65.63a18.85 18.85 0 0 1-18.74-18.76c0-3.3.86-6.52 2.5-9.37a18.79 18.79 0 0 0 16.25 9.37 18.78 18.78 0 0 0 0 18.76"/><path d="M46.27 37.5a18.77 18.77 0 0 1-2.51-9.37A18.85 18.85 0 0 1 62.51 9.37a18.78 18.78 0 0 0 0 18.76c-6.7 0-12.9 3.58-16.25 9.37"/></g>
+      <g fill="#0040a9"><path d="M78.75 18.74c6.7 0 12.9 3.6 16.24 9.4-6.69 0-12.89 3.57-16.24 9.36a18.78 18.78 0 0 0 0-18.76"/><path d="M95 28.13a18.78 18.78 0 0 1 0 18.74 18.78 18.78 0 0 0-16.25-9.37c6.69 0 12.9-3.58 16.24-9.37"/><path d="M95 46.87a18.78 18.78 0 0 1-16.25 9.4 18.78 18.78 0 0 0 0-18.77 18.79 18.79 0 0 0 16.24 9.37"/><path d="M78.75 56.26c-6.7 0-12.9-3.6-16.24-9.4 6.69 0 12.89-3.57 16.24-9.36a18.78 18.78 0 0 0 0 18.76"/><path d="M62.5 46.87a18.78 18.78 0 0 1 0-18.74 18.78 18.78 0 0 0 16.25 9.37c-6.69 0-12.9 3.58-16.24 9.37"/><path d="M62.5 28.13c3.35-5.8 9.55-9.39 16.25-9.4a18.78 18.78 0 0 0 0 18.77 18.79 18.79 0 0 0-16.24-9.37"/></g>
+    </svg>
+    <span class="site-title">Globasa</span>
+  </div>
+  <nav class="site-nav" id="siteNav">
+    <a href="/alignments" class="server-only">Alignments</a>
+    <a href="/tmx" data-static-href="tmx.html">TMX</a>
+    <a href="/pos" data-static-href="pos.html">PoS</a>
+    <a href="/images" class="server-only">Images</a>
+    <a href="/review" class="server-only">Review</a>
+    <a href="/translate" class="server-only">Translation Aide</a>
+    <a href="https://menalari.globasa.net/eng/browse" target="_blank" rel="noopener">Alphabetical Dictionary</a>
+    <a href="https://xwexi.globasa.net/eng/gramati" target="_blank" rel="noopener">Grammar</a>
+    <a href="https://menalari.globasa.net/eng/random" target="_blank" rel="noopener">Random Word</a>
+  </nav>
+  <div class="header-search">
+    <div class="search-wrap">
+      <div class="header-search-row">
+        <input type="search" id="searchGlb" placeholder="Globasa Search" autocomplete="off" spellcheck="false">
+        <input type="search" id="searchTrans" placeholder="Translation Search" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+    <div class="search-btn-row">
+      <button type="button" id="searchBtn">Search</button>
+    </div>
+  </div>
+  <div class="lang-menu-wrap">
+    <button type="button" class="lang-menu-btn" id="langMenuBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="langMenuPanel"></button>
+    <div class="lang-menu-panel" id="langMenuPanel" role="dialog" aria-label="Languages" hidden></div>
+  </div>
+</header>
+
+<!-- ============================================================
+     Main Content
+     ============================================================ -->
+<div class="container">
+
+  <div class="script-selector-wrap" id="scriptSelector">
+    <span class="label">Script:</span>
+    <!-- buttons injected by JS -->
+  </div>
+
+  <!-- Tag browser: shown when a tag is clicked -->
+  <div id="tagBrowser" style="display:none">
+    <div class="tag-browser-heading" id="tagBrowserHeading"></div>
+    <div class="tag-browser-words" id="tagBrowserWords"></div>
+  </div>
+
+  <!-- Landing state: shown when no word is selected -->
+  <div class="landing-state" id="landing">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 0 100 75" width="200" height="200">
+      <circle cx="78.75" cy="37.5" r="32.48" fill="#fff"/>
+      <g fill="#008113"><path d="M62.5 9.37a18.78 18.78 0 0 1 32.5 0c-6.7 0-12.9 3.58-16.25 9.37a18.78 18.78 0 0 0-16.24-9.37"/><path d="M95 9.37a18.85 18.85 0 0 1 18.74 18.76c0 3.3-.86 6.52-2.5 9.37a18.79 18.79 0 0 0-16.25-9.37 18.78 18.78 0 0 0 0-18.76"/><path d="M111.23 37.5a18.77 18.77 0 0 1 2.51 9.37 18.85 18.85 0 0 1-18.75 18.76 18.78 18.78 0 0 0 0-18.76c6.7 0 12.9-3.58 16.24-9.37"/><path d="M95 65.63a18.78 18.78 0 0 1-32.5 0c6.7 0 12.9-3.57 16.25-9.37a18.78 18.78 0 0 0 16.24 9.37"/><path d="M62.5 65.63a18.85 18.85 0 0 1-18.74-18.76c0-3.3.86-6.52 2.5-9.37a18.79 18.79 0 0 0 16.25 9.37 18.78 18.78 0 0 0 0 18.76"/><path d="M46.27 37.5a18.77 18.77 0 0 1-2.51-9.37A18.85 18.85 0 0 1 62.51 9.37a18.78 18.78 0 0 0 0 18.76c-6.7 0-12.9 3.58-16.25 9.37"/></g>
+      <g fill="#0040a9"><path d="M78.75 18.74c6.7 0 12.9 3.6 16.24 9.4-6.69 0-12.89 3.57-16.24 9.36a18.78 18.78 0 0 0 0-18.76"/><path d="M95 28.13a18.78 18.78 0 0 1 0 18.74 18.78 18.78 0 0 0-16.25-9.37c6.69 0 12.9-3.58 16.24-9.37"/><path d="M95 46.87a18.78 18.78 0 0 1-16.25 9.4 18.78 18.78 0 0 0 0-18.77 18.79 18.79 0 0 0 16.24 9.37"/><path d="M78.75 56.26c-6.7 0-12.9-3.6-16.24-9.4 6.69 0 12.89-3.57 16.24-9.36a18.78 18.78 0 0 0 0 18.76"/><path d="M62.5 46.87a18.78 18.78 0 0 1 0-18.74 18.78 18.78 0 0 0 16.25 9.37c-6.69 0-12.9 3.58-16.24 9.37"/><path d="M62.5 28.13c3.35-5.8 9.55-9.39 16.25-9.4a18.78 18.78 0 0 0 0 18.77 18.79 18.79 0 0 0-16.24-9.37"/></g>
+    </svg>
+  </div>
+
+  <div id="status"></div>
+
+  <div id="result">
+    <!-- 1. Word heading (full width) -->
+    <div class="word-heading" id="wordHeading"></div>
+
+    <!-- Two-column layout -->
+    <div class="entry-grid">
+      <!-- Left column: translations, constructions, examples, metadata, derived -->
+      <div class="entry-col-left">
+        <!-- 2. Image -->
+        <div id="imageSection"></div>
+
+        <!-- 3. Translation table -->
+        <div class="trans-section" id="transSection"></div>
+
+        <!-- 3b. Wiktionary senses of the English glosses -->
+        <div id="engSensesSection"></div>
+
+        <!-- 4. Constructions -->
+        <div id="constructionsSection"></div>
+
+        <!-- 5. Metadata -->
+        <div id="metaSection"></div>
+
+        <!-- 8. Examples -->
+        <div id="examplesSection"></div>
+
+        <!-- 9. Sound effect -->
+        <div id="soundSection"></div>
+
+        <!-- 7. Derived words -->
+        <div id="derivedSection"></div>
+      </div>
+
+      <!-- Right column: etymology -->
+      <div class="entry-col-right">
+        <!-- 6. Etymology -->
+        <div id="etymologySection"></div>
+      </div>
+    </div>
+
+    <!-- 10. Menalari link (full width) -->
+    <div id="menalariLink" class="footer-link"></div>
+  </div>
+
+</div><!-- .container -->
+
+<!-- ============================================================
+     Footer
+     ============================================================ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="site-about" id="siteAbout">
+      Images from Wikimedia Commons: each credit links to the file page with full details.
+      <span class="static-only" hidden>
+        Dictionary data from the <a href="https://menalari.globasa.net/" target="_blank" rel="noopener">Globasa Menalari</a>;
+        example sentences from <a href="https://doxo.globasa.net/" target="_blank" rel="noopener">Doxo</a> and
+        <a href="https://xwexi.globasa.net/" target="_blank" rel="noopener">Xwexi</a>.
+        Code: <a href="https://github.com/Palaeos/GlobasaLexiTools" target="_blank" rel="noopener">GlobasaLexiTools</a> (MIT).
+      </span>
+    </div>
+  </div>
+</footer>
+
+<audio id="pronAudio" preload="none"></audio>
+
+<script src="word_viewer_scripts.js"></script>
+<script>
+// ============================================================
+// Config
+// ============================================================
+
+// Full support: the translation columns every word-list entry carries. All
+// other languages come from the Menalari extension and are much sparser
+// (see /lang_coverage), so the language menu shows them apart.
+const FULL_LANGS = ["Globasa", "English", "Spanish", "Esperanto"];
+
+// The partial languages by region, in menu order.
+const LANG_GROUPS = [
+  ["romance", "Romance", ["French", "Italian", "Portuguese", "Romanian", "Sicilian"]],
+  ["germanic", "Germanic", ["German", "Dutch", "Swedish", "Old English",
+                            "Alemannic", "Bavarian", "Low German", "Rhine Franconian"]],
+  ["classical", "Classical", ["Ancient Greek", "Latin", "Sanskrit", "Greek"]],
+  ["slavic", "Slavic and Eastern European",
+    ["Russian", "Polish", "Bulgarian", "Ukrainian", "Serbian", "Czech", "Hungarian"]],
+  ["semitic", "Semitic and Turkic", ["Yiddish", "Hebrew", "Arabic", "Egyptian Arabic", "Hijazi Arabic",
+                                      "Gulf Arabic", "Moroccan Arabic", "Tunisian Arabic", "Algerian Arabic",
+                                      "Turkish", "Tatar"]],
+  ["eastasian", "East Asian", ["Mandarin Chinese", "Cantonese", "Hokkien", "Dungan", "Japanese", "Korean",
+                               "Vietnamese"]],
+  ["austronesian", "Southeast Asian", ["Indonesian", "Malay", "Filipino"]],
+  ["indic", "Iranian and Indic",
+    ["Persian", "Dari", "Hindi", "Urdu", "Bengali", "Tamil", "Telugu", "Kannada",
+     "Malayalam", "Gujarati", "Punjabi"]],
+  ["african", "African", ["Swahili"]],
+];
+
+const LANGS = FULL_LANGS.concat(...LANG_GROUPS.map(g => g[2]));
+
+// Autonym + ISO 639-1/639-3 codes: what the menu shows and what its search matches.
+const LANG_META = {
+  "Globasa": ["Globasa", "glb"],
+  "English": ["English", "en eng"],
+  "Spanish": ["Español", "es spa"],
+  "Esperanto": ["Esperanto", "eo epo"],
+  "French": ["Français", "fr fra fre"],
+  "Italian": ["Italiano", "it ita"],
+  "Portuguese": ["Português", "pt por"],
+  "Romanian": ["Română", "ro ron rum"],
+  "German": ["Deutsch", "de deu ger"],
+  "Dutch": ["Nederlands", "nl nld dut"],
+  "Swedish": ["Svenska", "sv swe"],
+  "Old English": ["Ænglisc", "ang"],
+  "Ancient Greek": ["Ἀρχαία ἑλληνική", "grc"],
+  "Latin": ["Latina", "la lat"],
+  "Sanskrit": ["संस्कृतम्", "sa san"],
+  "Greek": ["Ελληνικά", "el ell gre"],
+  "Russian": ["Русский", "ru rus"],
+  "Polish": ["Polski", "pl pol"],
+  "Bulgarian": ["Български", "bg bul"],
+  "Ukrainian": ["Українська", "uk ukr"],
+  "Serbian": ["Српски", "sr srp"],
+  "Czech": ["Čeština", "cs ces cze"],
+  "Hungarian": ["Magyar", "hu hun"],
+  "Yiddish": ["ייִדיש", "yi yid"],
+  "Hebrew": ["עברית", "he heb"],
+  "Arabic": ["العربية", "ar ara"],
+  "Turkish": ["Türkçe", "tr tur"],
+  "Tatar": ["Татарча", "tt tat"],
+  "Mandarin Chinese": ["中文", "zh zho chi cmn"],
+  "Japanese": ["日本語", "ja jpn"],
+  "Korean": ["한국어", "ko kor"],
+  "Vietnamese": ["Tiếng Việt", "vi vie"],
+  "Indonesian": ["Bahasa Indonesia", "id ind"],
+  "Malay": ["Bahasa Melayu", "ms msa may zsm"],
+  "Filipino": ["Filipino", "tl tgl fil tagalog"],
+  "Sicilian": ["Sicilianu", "scn"],
+  "Alemannic": ["Alemannisch", "gsw swiss alsatian"],
+  "Bavarian": ["Boarisch", "bar"],
+  "Low German": ["Plattdüütsch", "nds low saxon"],
+  "Rhine Franconian": ["Rheinfränkisch", "gmw-rfr pfl"],
+  "Egyptian Arabic": ["مصرى", "arz"],
+  "Hijazi Arabic": ["حجازي", "acw"],
+  "Gulf Arabic": ["خليجي", "afb"],
+  "Moroccan Arabic": ["الدارجة", "ary darija"],
+  "Tunisian Arabic": ["تونسي", "aeb"],
+  "Algerian Arabic": ["دزيري", "arq"],
+  "Cantonese": ["粵語", "yue"],
+  "Hokkien": ["閩南語", "nan"],
+  "Dungan": ["Хуэйзў йүян", "dng"],
+  "Dari": ["دری", "prs"],
+  "Persian": ["فارسی", "fa fas per"],
+  "Hindi": ["हिन्दी", "hi hin"],
+  "Urdu": ["اردو", "ur urd"],
+  "Bengali": ["বাংলা", "bn ben"],
+  "Tamil": ["தமிழ்", "ta tam"],
+  "Telugu": ["తెలుగు", "te tel"],
+  "Kannada": ["ಕನ್ನಡ", "kn kan"],
+  "Malayalam": ["മലയാളം", "ml mal"],
+  "Gujarati": ["ગુજરાતી", "gu guj"],
+  "Punjabi": ["ਪੰਜਾਬੀ", "pa pan"],
+  "Swahili": ["Kiswahili", "sw swa"],
+};
+function langAutonym(lang) { return (LANG_META[lang] || [lang])[0]; }
+
+// ============================================================
+// Data access: Flask server or static export (GitHub Pages)
+// ============================================================
+// Every call site asks for the server URL; in static mode wvFetch maps it to
+// the exported JSON (export_word_viewer_site.py), or answers it here (/suggest,
+// /tags/<tag>), and returns a Response either way.
+
+const STATIC_MODE = (document.querySelector('meta[name="wv-mode"]') || {}).content === "static";
+
+// Must match site_key() in export_word_viewer_site.py: a filename that is
+// URL-safe and stays distinct on case-insensitive filesystems (atlas / Atlas).
+function siteKey(word) {
+  let out = "";
+  for (const ch of word) {
+    if (/[a-z0-9-]/.test(ch)) out += ch;
+    else if (ch !== ch.toLowerCase() && /[a-z]/.test(ch.toLowerCase())) out += "_" + ch.toLowerCase();
+    else out += "~" + ch.codePointAt(0).toString(16).padStart(4, "0");
+  }
+  return out;
+}
+
+const _staticCache = {};
+function staticJson(path) {
+  if (!_staticCache[path]) {
+    _staticCache[path] = fetch(path).then(r => r.ok ? r.json() : null).catch(() => null);
+  }
+  return _staticCache[path];
+}
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), {status, headers: {"Content-Type": "application/json"}});
+}
+
+// Port of suggest() in Word Viewer.py: exact Globasa match, Globasa prefix
+// matches, then per language exact and prefix translation matches; 15 at most.
+async function staticSuggest(qRaw, langs) {
+  const MAX = 15;
+  qRaw = qRaw.trim();
+  const q = qRaw.toLowerCase();
+  if (q.length < 2) return [];
+  const words = await staticJson("data/suggest/words.json") || [];
+  const wordSet = new Set(words);
+  const results = [];
+  const seen = new Set();
+  for (const cand of [qRaw, q]) {
+    if (wordSet.has(cand) && !seen.has(cand.toLowerCase())) {
+      seen.add(cand.toLowerCase());
+      results.push({word: cand, type: "exact"});
+    }
+  }
+  for (const w of words) {
+    if (results.length >= MAX) break;
+    const wl = w.toLowerCase();
+    if (wl.startsWith(q) && !seen.has(wl)) { seen.add(wl); results.push({word: w, type: "prefix"}); }
+  }
+  for (const lang of langs) {
+    // [[term, [sorted words]], ...] in the server's index order.
+    const idx = await staticJson(`data/suggest/${siteKey(lang)}.json`) || [];
+    const exact = idx.find(([term]) => term === q);
+    if (exact) {
+      for (const w of exact[1]) {
+        if (results.length >= MAX) break;
+        if (!seen.has(w.toLowerCase())) {
+          seen.add(w.toLowerCase());
+          results.push({word: w, type: "translation", via: q, lang});
+        }
+      }
+    }
+    if (results.length < MAX) {
+      for (const [term, ws] of idx) {
+        if (results.length >= MAX) break;
+        if (term.startsWith(q) && term !== q) {
+          for (const w of ws) {
+            if (results.length >= MAX) break;
+            if (!seen.has(w.toLowerCase())) {
+              seen.add(w.toLowerCase());
+              results.push({word: w, type: "translation", via: term, lang});
+            }
+          }
+        }
+      }
+    }
+  }
+  return results.slice(0, MAX);
+}
+
+// Compact translation tables (compact_languages() in the exporter) back to the
+// server shape: langs {lang: [text | [text, gender]]}, empty languages left
+// out -> languages {lang: [{gender, text}]} over the site-wide language list.
+async function expandLanguages(data) {
+  const groups = (data.translations && data.translations.pos_groups) || [];
+  if (!groups.some(g => g.langs)) return;
+  const keys = await staticJson("data/translation_langs.json") || [];
+  for (const g of groups) {
+    if (!g.langs) continue;
+    const languages = {};
+    for (const lang of keys) {
+      languages[lang] = (g.langs[lang] || []).map(x =>
+        typeof x === "string" ? {gender: null, text: x} : {gender: x[1], text: x[0]});
+    }
+    g.languages = languages;
+    delete g.langs;
+  }
+}
+
+async function wvFetch(url) {
+  if (!STATIC_MODE) return fetch(url);
+  const u = new URL(url, "http://wv.invalid");
+  const path = decodeURIComponent(u.pathname);
+  const simple = {"/i18n": "data/i18n.json", "/etym_langs": "data/etym_langs.json",
+                  "/lang_coverage": "data/lang_coverage.json"};
+  if (simple[path]) return fetch(simple[path]);
+  if (path.startsWith("/lookup/")) {
+    // The server retries in lowercase; so do we.
+    const word = path.slice("/lookup/".length).trim();
+    let r = await fetch(`data/lookup/${siteKey(word)}.json`);
+    if (!r.ok && word.toLowerCase() !== word) r = await fetch(`data/lookup/${siteKey(word.toLowerCase())}.json`);
+    if (!r.ok) return jsonResponse({error: `Word '${word}' not found`}, 404);
+    // Example tooltips: one shared glossary (fetched once) instead of a copy
+    // per word file; the tooltip code only reads the phrases it shows.
+    const data = await r.json();
+    if ((data.examples || []).length) data.word_glossary = await staticJson("data/glossary.json") || {};
+    await expandLanguages(data);
+    return jsonResponse(data);
+  }
+  if (path.startsWith("/tags/")) {
+    const tag = path.slice("/tags/".length);
+    const tags = await staticJson("data/tags.json") || {};
+    return tags[tag] ? jsonResponse({tag, words: tags[tag]})
+                     : jsonResponse({error: `Tag '${tag}' not found`}, 404);
+  }
+  if (path === "/suggest") {
+    const langs = (u.searchParams.get("langs") || "English").split(",");
+    return jsonResponse(await staticSuggest(u.searchParams.get("q") || "", langs));
+  }
+  return jsonResponse({error: "not in the static site"}, 404);
+}
+
+// Static mode: local-only nav links go; TMX/PoS point at their static pages.
+function applySiteMode() {
+  if (!STATIC_MODE) return;
+  document.querySelectorAll(".server-only").forEach(el => el.remove());
+  document.querySelectorAll("[data-static-href]").forEach(a => { a.href = a.dataset.staticHref; });
+  document.querySelectorAll(".static-only").forEach(el => { el.hidden = false; });
+}
+applySiteMode();
+
+// Map display names to API column names (identity for most)
+const LANG_COL = Object.fromEntries(LANGS.filter(l => l !== "Globasa").map(l => [l, l]));
+
+const RTL_LANGS = new Set(["Hebrew", "Arabic", "Yiddish", "Urdu", "Persian", "Dari", "Egyptian Arabic",
+                           "Hijazi Arabic", "Gulf Arabic", "Moroccan Arabic", "Tunisian Arabic",
+                           "Algerian Arabic"]);
+
+// National varieties shown as views of one language, like GB/US English (user
+// 2026-11-28: mutually intelligible varieties without an ISO 639-3 code of their own).
+// [short label, name, extension column with the variety's own forms, or null = the
+// language's common forms only]. The first entry is the default.
+const LANG_VIEWS = {
+  "German": [["DE", "Deutschland", null], ["AT", "Österreich", "German (Austria)"]],
+  "Portuguese": [["BR", "Brasil", "Portuguese (Brazil)"], ["PT", "Portugal", "Portuguese (Portugal)"]],
+  "French": [["FR", "France", null], ["CA", "Canada", "French (Canada)"]],
+  "Dutch": [["NL", "Nederland", null], ["BE", "België", "Dutch (Belgium)"]],
+  "Greek": [["GR", "Ελλάδα", null], ["CY", "Κύπρος", "Greek (Cyprus)"]],
+};
+const VIEW_LS_KEY = "glb_viewer_views";
+let langViews = {};
+try { langViews = JSON.parse(localStorage.getItem(VIEW_LS_KEY) || "{}") || {}; } catch (e) { langViews = {}; }
+
+function currentView(lang) {
+  const views = LANG_VIEWS[lang];
+  const i = langViews[lang] || 0;
+  return views && views[i] ? views[i] : null;
+}
+
+// A language's items in the chosen view: the variety's own forms first (marked
+// with the view's label), then the language's common forms.
+function viewedItems(pg, lang) {
+  const languages = pg.languages || {};
+  const base = languages[lang] || [];
+  const view = currentView(lang);
+  if (!view || !view[2]) return base;
+  const own = (languages[view[2]] || []).map(it => Object.assign({}, it, {variety: view[0], varietyName: view[1]}));
+  const seen = new Set(own.map(it => it.text));
+  return own.concat(base.filter(it => !seen.has(it.text)));
+}
+
+function setView(lang, i) {
+  langViews[lang] = i;
+  try { localStorage.setItem(VIEW_LS_KEY, JSON.stringify(langViews)); } catch (e) {}
+  if (currentData) renderResult(currentData);
+}
+
+// CJK language detection — maps display name to body class suffix
+const CJK_LANG_CLASS = {
+  "Japanese": "ja",
+  "Mandarin Chinese": "zh-hans",
+  "Korean": "ko",
+};
+
+// Indic language detection — maps display name to script class suffix
+const INDIC_LANG_CLASS = {
+  "Hindi": "deva",
+  "Sanskrit": "deva",
+  "Bengali": "beng",
+  "Tamil": "taml",
+  "Telugu": "telu",
+  "Kannada": "knda",
+  "Malayalam": "mlym",
+  "Gujarati": "gujr",
+  "Punjabi": "guru",
+};
+
+// Map display language names to TMX language codes
+const LANG_TO_TMX = {
+  "English": "en", "Esperanto": "eo", "Spanish": "es",
+  "German": "de", "French": "fr", "Russian": "ru",
+  "Dutch": "nl", "Portuguese": "pt", "Indonesian": "id",
+  "Danish": "da", "Arabic": "ar", "Hindi": "hi",
+  "Swahili": "sw", "Turkish": "tr", "Mandarin Chinese": "zh",
+};
+// Reverse: TMX code to display name
+const TMX_TO_LANG = Object.fromEntries(Object.entries(LANG_TO_TMX).map(([k,v]) => [v, k]));
+
+// Gender display: for each language, how to render a word with a gender tag
+// 'm','f','n' correspond to masculine, feminine, neuter
+// 'article-before': <sup><em>ART</em></sup> WORD
+// 'anaphor-after':  WORD <sub><em>ANA</em></sub>
+// 'dutch': special (het before neuter; hij/zij after m/f)
+// null: no gender display
+
+const GENDER_CONFIG = {
+  "Spanish": {
+    type: "article-before",
+    m: "el", f: "la", n: "lo"
+  },
+  "German": {
+    type: "article-before",
+    m: "der", f: "die", n: "das"
+  },
+  "Dutch": { type: "dutch" },
+  "Old English": {
+    type: "article-before",
+    m: "se", f: "sēo", n: "þæt"
+  },
+  "Ancient Greek": {
+    type: "article-before",
+    m: "ὁ", f: "ἡ", n: "τό"
+  },
+  "Latin": {
+    type: "anaphor-after",
+    m: "is", f: "ea", n: "id"
+  },
+  "French": {
+    type: "article-before",
+    m: "le", f: "la", n: "l'"
+  },
+  "Italian": {
+    type: "article-before",
+    m: "il", f: "la", n: "il"
+  },
+  "Russian": {
+    type: "anaphor-after",
+    m: "он", f: "она", n: "оно"
+  },
+  "Yiddish": {
+    type: "article-before",
+    m: "דער", f: "די", n: "דאָס"
+  },
+  "Hebrew": {
+    type: "anaphor-after",
+    m: "הוא", f: "היא", n: null
+  },
+  "Arabic": {
+    type: "anaphor-after",
+    m: "هو", f: "هي", n: null
+  },
+  "Portuguese": {
+    type: "article-before",
+    m: "o", f: "a", n: "o"
+  },
+  "Romanian": {
+    type: "anaphor-after",
+    m: "el", f: "ea", n: "el"
+  },
+  "Swedish": {
+    // North Germanic: definite article is a postposed suffix (-en/-et).
+    // Shown as subscript after the noun per the spec.
+    type: "anaphor-after",
+    m: "-en", f: "-en", n: "-et"
+  },
+  "Greek": {
+    type: "article-before",
+    m: "ο", f: "η", n: "το"
+  },
+  "Polish": {
+    type: "anaphor-after",
+    m: "on", f: "ona", n: "ono"
+  },
+  "Bulgarian": {
+    type: "anaphor-after",
+    m: "той", f: "тя", n: "то"
+  },
+  "Ukrainian": {
+    type: "anaphor-after",
+    m: "він", f: "вона", n: "воно"
+  },
+  "Serbian": {
+    type: "anaphor-after",
+    m: "он", f: "она", n: "оно"
+  },
+  "Czech": {
+    type: "anaphor-after",
+    m: "on", f: "ona", n: "ono"
+  },
+  "Sanskrit": {
+    type: "anaphor-after",
+    m: "सः", f: "सा", n: "तत्"
+  },
+  "Hindi": {
+    type: "anaphor-after",
+    m: "वह", f: "वह", n: null
+  },
+  "Urdu": {
+    type: "anaphor-after",
+    m: "وہ", f: "وہ", n: null
+  },
+  "Persian": null,
+  "Mandarin Chinese": null,
+  "Japanese": null,
+  "Korean": null,
+  "Vietnamese": null,
+  "Turkish": null,
+  "Tatar": null,
+  "Hungarian": null,
+  "Indonesian": null,
+  "Malay": null,
+  "Filipino": null,
+  "Bengali": null,
+  "Tamil": null,
+  "Telugu": null,
+  "Kannada": null,
+  "Malayalam": null,
+  "Gujarati": null,
+  "Punjabi": null,
+  "Swahili": null,
+};
+
+// Grammar and verb type labels are loaded from CSV via /i18n endpoint
+// Maps: pos name -> CSV key, verb type name -> CSV key
+const GRAMMAR_KEY_MAP = {
+  "noun": "grammar.noun", "proper noun": "grammar.proper_noun",
+  "verb": "grammar.verb", "adjective": "grammar.adjective",
+  "verbal adverb": "grammar.verbal_adverb", "adverb": "grammar.adverb",
+  "interjection": "grammar.interjection", "preposition": "grammar.preposition",
+  "conjunction": "grammar.conjunction", "determiner": "grammar.determiner",
+  "pronoun": "grammar.pronoun", "number": "grammar.number",
+  "particle": "grammar.particle", "prefix": "grammar.prefix",
+  "phrase": "grammar.phrase", "noun phrase": "grammar.noun_phrase",
+  "verb phrase": "grammar.verb_phrase", "adjective phrase": "grammar.adjective_phrase",
+  "phrasal adverb": "grammar.phrasal_adverb", "phrasal preposition": "grammar.phrasal_preposition",
+  "phrasal conjunction": "grammar.phrasal_conjunction", "prepositional phrase": "grammar.prepositional_phrase",
+  "postposition": "grammar.postposition", "possessive pronoun": "grammar.possessive_pronoun",
+  "possessive adjective": "grammar.possessive_adjective", "proper adjective": "grammar.proper_adjective",
+  "conjunction phrase": "grammar.conjunction_phrase",
+};
+const VERB_TYPE_KEY_MAP = {
+  "transitive": "verbtype.transitive", "intransitive": "verbtype.intransitive",
+  "intransitive (-cu)": "verbtype.intransitive_cu", "copular": "verbtype.copular",
+  "auxiliary": "verbtype.auxiliary", "echo-transitive": "verbtype.echo_transitive",
+  "feeling (hisi)": "verbtype.feeling_hisi", "state (jotay)": "verbtype.state_jotay",
+};
+
+// UI heading labels loaded from CSV at startup
+let UI_LABELS = {};
+let ETYM_LANG_MAP = {}; // Globasa name -> internal name (e.g. "Arabisa" -> "Arabic")
+let LANG_COVERAGE = {}; // display language -> % of headwords with a translation
+
+async function loadI18n() {
+  const [i18nResp, etymResp, covResp] = await Promise.all([
+    wvFetch("/i18n"),
+    wvFetch("/etym_langs"),
+    wvFetch("/lang_coverage").catch(() => null),
+  ]);
+  if (i18nResp.ok) UI_LABELS = await i18nResp.json();
+  if (etymResp.ok) ETYM_LANG_MAP = await etymResp.json();
+  if (covResp && covResp.ok) LANG_COVERAGE = await covResp.json();
+}
+
+// A UI string with an English fallback for keys the i18n CSV lacks.
+function uiText(key, fallback) {
+  const v = uiLabel(key);
+  return v === key ? fallback : v;
+}
+
+function uiLabel(key) {
+  const lang = selectedLangs.length > 0 ? selectedLangs[0] : "English";
+  const d = UI_LABELS[key];
+  if (!d) return key;
+  return d[lang] || d["English"] || key;
+}
+
+function langName(internalName) {
+  // Languages without an i18n row (Bavarian, Dari, ...) show their English name,
+  // never the raw key.
+  const key = "lang." + internalName;
+  const v = uiLabel(key);
+  return v === key ? internalName : v;
+}
+
+function etymLangName(globasaName) {
+  // Map Globasa etymology language name to display language
+  const internal = ETYM_LANG_MAP[globasaName];
+  if (internal) {
+    const localized = uiLabel("lang." + internal);
+    if (localized !== "lang." + internal) return localized;
+  }
+  return globasaName; // fallback: pass through unchanged
+}
+
+function grammarLabel(pos, lang) {
+  const csvKey = GRAMMAR_KEY_MAP[pos];
+  if (!csvKey) return pos;
+  const d = UI_LABELS[csvKey];
+  if (!d) return pos;
+  return d[lang] || d["English"] || pos;
+}
+function verbTypeLabel(vt, lang) {
+  const csvKey = VERB_TYPE_KEY_MAP[vt];
+  if (!csvKey) return vt;
+  const d = UI_LABELS[csvKey];
+  if (!d) return vt;
+  return d[lang] || d["English"] || vt;
+}
+
+// ============================================================
+// State
+// ============================================================
+
+let selectedLangs = [];
+let currentData = null;
+
+const LS_KEY = "glb_viewer_langs";
+
+function loadLangPref() {
+  try {
+    const v = localStorage.getItem(LS_KEY);
+    if (v) {
+      const saved = JSON.parse(v).filter(l => LANGS.includes(l));
+      if (saved.length) return saved.slice(0, 2);
+    }
+  } catch (e) {}
+  // Nothing saved: English plus the reader's own browser language, if offered.
+  const own = suggestedLangs().find(l => l !== "English");
+  return own ? ["English", own] : ["English"];
+}
+
+// Languages from navigator.languages that the viewer offers.
+function suggestedLangs() {
+  const out = [];
+  for (const tag of (navigator.languages || [navigator.language || ""])) {
+    const code = String(tag).toLowerCase().split("-")[0];
+    const lang = LANGS.find(l => (LANG_META[l] || ["", ""])[1].split(" ").includes(code));
+    if (lang && !out.includes(lang)) out.push(lang);
+  }
+  return out;
+}
+function saveLangPref() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(selectedLangs)); } catch (e) {}
+}
+
+function updateDocDirection() {
+  const firstLang = selectedLangs.length > 0 ? selectedLangs[0] : "English";
+  const isRTL = RTL_LANGS.has(firstLang);
+  document.documentElement.dir = isRTL ? "rtl" : "ltr";
+
+  // Script-specific body classes for typography (line-height, font stacks, letter-spacing)
+  document.body.classList.remove(
+    "lang-cjk", "lang-ja", "lang-zh-hans", "lang-zh-hant", "lang-ko",
+    "lang-grc",
+    "lang-indic", "lang-deva", "lang-telu", "lang-beng", "lang-taml",
+    "lang-knda", "lang-mlym", "lang-gujr", "lang-guru"
+  );
+  const cjkClass = CJK_LANG_CLASS[firstLang];
+  if (cjkClass) {
+    document.body.classList.add("lang-cjk", "lang-" + cjkClass);
+  }
+  // Ancient Greek: use Noto Sans, suppress smcp (Greek small caps drop diacritics)
+  if (firstLang === "Ancient Greek") {
+    document.body.classList.add("lang-grc");
+  }
+  // Indic scripts: Noto Sans per script, suppress smcp/letter-spacing, taller line-height
+  const indicClass = INDIC_LANG_CLASS[firstLang];
+  if (indicClass) {
+    document.body.classList.add("lang-indic", "lang-" + indicClass);
+  }
+}
+
+// ============================================================
+// Language selector
+// ============================================================
+
+// Wikipedia-style menu: a trigger showing the current choice opens a panel
+// with search, the full-support languages on top, browser-suggested ones,
+// then the sparse extension languages by region with their coverage.
+const langMenuBtn = document.getElementById("langMenuBtn");
+const langMenuPanel = document.getElementById("langMenuPanel");
+let langMenuQuery = "";
+let langMenuActive = -1;
+
+function toggleLang(lang) {
+  const i = selectedLangs.indexOf(lang);
+  if (i >= 0) {
+    selectedLangs.splice(i, 1);
+  } else {
+    if (selectedLangs.length >= 2) selectedLangs.shift();
+    selectedLangs.push(lang);
+  }
+  saveLangPref();
+  updateDocDirection();
+  buildLangSelector();
+  buildScriptSelector();
+  if (currentData) renderResult(currentData);
+}
+
+function langMatches(lang, q) {
+  if (!q) return true;
+  const [auto, codes] = LANG_META[lang] || [lang, ""];
+  const hay = [lang, auto, langName(lang), codes].join(" ").toLowerCase();
+  return hay.split(/\s+/).some(w => w.startsWith(q)) || hay.includes(q);
+}
+
+function langItem(lang, showCoverage) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "lang-item";
+  btn.dataset.lang = lang;
+  const idx = selectedLangs.indexOf(lang);
+  const rank = document.createElement("span");
+  rank.className = "lang-rank";
+  rank.textContent = idx >= 0 ? String(idx + 1) : "";
+  btn.appendChild(rank);
+  const name = document.createElement("span");
+  name.className = "lang-name";
+  name.textContent = langAutonym(lang);
+  btn.appendChild(name);
+  btn.title = langName(lang);
+  if (idx === 0) btn.classList.add("selected-1");
+  else if (idx === 1) btn.classList.add("selected-2");
+  btn.setAttribute("aria-pressed", idx >= 0 ? "true" : "false");
+  if (showCoverage && LANG_COVERAGE[lang] !== undefined) {
+    const cov = document.createElement("span");
+    cov.className = "lang-cov";
+    cov.textContent = `${Math.round(LANG_COVERAGE[lang])}%`;
+    cov.title = uiText("ui.lang_coverage", "share of words with a translation");
+    btn.appendChild(cov);
+  }
+  btn.addEventListener("click", () => toggleLang(lang));
+  return btn;
+}
+
+function langSection(cls, heading, note, groups, showCoverage) {
+  const sec = document.createElement("div");
+  sec.className = `lang-menu-section ${cls}`;
+  const h = document.createElement("div");
+  h.className = "lang-menu-heading";
+  h.textContent = heading;
+  sec.appendChild(h);
+  if (note) {
+    const n = document.createElement("div");
+    n.className = "lang-menu-note";
+    n.textContent = note;
+    sec.appendChild(n);
+  }
+  const grid = document.createElement("div");
+  grid.className = "lang-menu-grid";
+  let count = 0;
+  groups.forEach(([label, langs]) => {
+    const shown = langs.filter(l => langMatches(l, langMenuQuery));
+    if (!shown.length) return;
+    if (label) {
+      const gl = document.createElement("div");
+      gl.className = "lang-menu-group-label";
+      gl.textContent = label;
+      grid.appendChild(gl);
+    }
+    shown.forEach(l => { grid.appendChild(langItem(l, showCoverage)); count++; });
+  });
+  sec.appendChild(grid);
+  return count ? sec : null;
+}
+
+function buildLangSelector() {
+  // Trigger: "文A English · Deutsch"
+  langMenuBtn.innerHTML = "";
+  const icon = document.createElement("span");
+  icon.className = "lang-menu-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "文A";
+  langMenuBtn.appendChild(icon);
+  const cur = document.createElement("span");
+  if (selectedLangs.length) {
+    selectedLangs.forEach((l, i) => {
+      if (i) cur.appendChild(document.createTextNode(" · "));
+      const sp = document.createElement("span");
+      sp.className = `sel-${i + 1}`;
+      sp.textContent = langAutonym(l);
+      cur.appendChild(sp);
+    });
+  } else {
+    cur.textContent = uiText("ui.languages", "Languages");
+  }
+  langMenuBtn.appendChild(cur);
+  const caret = document.createElement("span");
+  caret.setAttribute("aria-hidden", "true");
+  caret.textContent = "▾";
+  langMenuBtn.appendChild(caret);
+  langMenuBtn.title = uiText("ui.languages", "Languages") + " (" + uiText("ui.lang_pick_two", "up to two") + ")";
+  if (!langMenuPanel.hidden) renderLangPanel();
+}
+
+function renderLangPanel(keepFocus) {
+  const hadFocus = keepFocus && document.activeElement && document.activeElement.classList.contains("lang-menu-search");
+  langMenuPanel.innerHTML = "";
+  const search = document.createElement("input");
+  search.type = "search";
+  search.className = "lang-menu-search";
+  search.placeholder = uiText("ui.lang_search", "Search languages (name or code)");
+  search.value = langMenuQuery;
+  search.setAttribute("aria-label", search.placeholder);
+  search.addEventListener("input", () => {
+    langMenuQuery = search.value.trim().toLowerCase();
+    langMenuActive = -1;
+    renderLangPanel(true);
+  });
+  langMenuPanel.appendChild(search);
+
+  // Suggested ones also sit in their region group, so a search shows them once.
+  const suggested = langMenuQuery ? [] : suggestedLangs().filter(l => !FULL_LANGS.includes(l));
+  const partial = LANG_GROUPS.map(([key, label, langs]) => [uiText("langgroup." + key, label), langs]);
+  const sections = [
+    langSection("full", uiText("ui.lang_full", "Full translations"),
+                uiText("ui.lang_full_note", "Every word has a translation in these."),
+                [["", FULL_LANGS]], false),
+    suggested.length ? langSection("suggested", uiText("ui.lang_suggested", "Suggested"), "",
+                                   [["", suggested]], true) : null,
+    langSection("partial", uiText("ui.lang_partial", "Partial translations"),
+                uiText("ui.lang_partial_note",
+                       "From the Menalari extension: sparser and partly machine-assisted. The figure is the share of words with a translation."),
+                partial, true),
+  ].filter(Boolean);
+  if (!sections.length) {
+    const none = document.createElement("div");
+    none.className = "lang-menu-empty";
+    none.textContent = uiText("ui.lang_none", "No language matches.");
+    langMenuPanel.appendChild(none);
+  }
+  sections.forEach(sec => langMenuPanel.appendChild(sec));
+  updateLangMenuActive();
+  if (hadFocus || keepFocus === "open") {
+    const box = langMenuPanel.querySelector(".lang-menu-search");
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  }
+}
+
+function langMenuItems() { return Array.from(langMenuPanel.querySelectorAll(".lang-item")); }
+function updateLangMenuActive() {
+  langMenuItems().forEach((el, i) => el.classList.toggle("active", i === langMenuActive));
+  const act = langMenuItems()[langMenuActive];
+  if (act) act.scrollIntoView({block: "nearest"});
+}
+
+function openLangMenu() {
+  langMenuPanel.hidden = false;
+  langMenuBtn.setAttribute("aria-expanded", "true");
+  langMenuActive = -1;
+  renderLangPanel("open");
+}
+function closeLangMenu(returnFocus) {
+  if (langMenuPanel.hidden) return;
+  langMenuPanel.hidden = true;
+  langMenuBtn.setAttribute("aria-expanded", "false");
+  langMenuQuery = "";
+  if (returnFocus) langMenuBtn.focus();
+}
+
+langMenuBtn.addEventListener("click", () => langMenuPanel.hidden ? openLangMenu() : closeLangMenu());
+document.addEventListener("click", e => {
+  if (!langMenuPanel.hidden && !langMenuPanel.contains(e.target) && !langMenuBtn.contains(e.target)
+      && document.contains(e.target)) closeLangMenu();
+});
+langMenuPanel.addEventListener("keydown", e => {
+  const items = langMenuItems();
+  if (e.key === "Escape") { e.preventDefault(); closeLangMenu(true); }
+  else if (e.key === "ArrowDown" && items.length) {
+    e.preventDefault(); langMenuActive = (langMenuActive + 1) % items.length; updateLangMenuActive();
+  } else if (e.key === "ArrowUp" && items.length) {
+    e.preventDefault(); langMenuActive = (langMenuActive - 1 + items.length) % items.length; updateLangMenuActive();
+  } else if (e.key === "Enter" && e.target.classList.contains("lang-menu-search")) {
+    e.preventDefault();
+    const pick = items[langMenuActive >= 0 ? langMenuActive : 0];
+    if (pick) toggleLang(pick.dataset.lang);
+    renderLangPanel("open");  // the old search box is gone; keep typing in the new one
+  }
+});
+
+// ============================================================
+// Script selector
+// ============================================================
+
+const SCRIPT_LS_KEY = "glb_viewer_script";
+
+function loadScriptPref() {
+  try { return localStorage.getItem(SCRIPT_LS_KEY) || "Latin"; } catch(e) { return "Latin"; }
+}
+
+function updateScriptBodyClass() {
+  document.body.classList.remove("script-musa", "script-cyrillic");
+  if (activeScript === "Musa") document.body.classList.add("script-musa");
+  else if (activeScript === "Cyrillic") document.body.classList.add("script-cyrillic");
+}
+
+function buildScriptSelector() {
+  const wrap = document.getElementById("scriptSelector");
+  wrap.innerHTML = "";
+  const label = document.createElement("span");
+  label.className = "label";
+  label.textContent = uiLabel("ui.script") + ":";
+  wrap.appendChild(label);
+
+  Object.keys(SCRIPTS).forEach(name => {
+    const btn = document.createElement("button");
+    btn.className = "script-btn";
+    if (name === activeScript) btn.classList.add("selected-1");
+    btn.textContent = name;
+    btn.addEventListener("click", () => {
+      activeScript = name;
+      localStorage.setItem(SCRIPT_LS_KEY, name);
+      updateScriptBodyClass();
+      buildScriptSelector();
+      if (currentData) renderResult(currentData);
+    });
+    wrap.appendChild(btn);
+  });
+  updateScriptBodyClass();
+}
+
+// ============================================================
+// Gender rendering
+// ============================================================
+
+function renderGenderedWord(text, gender, lang) {
+  const cfg = GENDER_CONFIG[lang];
+  if (!cfg || !gender) return mdToHtml(text);
+
+  const g = gender; // 'm','f','n'
+
+  if (cfg.type === "article-before") {
+    const art = cfg[g];
+    if (!art) return mdToHtml(text);
+    return `<sup><em>${escHtml(art)}</em></sup>&nbsp;${mdToHtml(text)}`;
+  }
+  if (cfg.type === "anaphor-after") {
+    const ana = cfg[g];
+    if (!ana) return mdToHtml(text);
+    return `${mdToHtml(text)}&nbsp;<sub><em>${escHtml(ana)}</em></sub>`;
+  }
+  if (cfg.type === "dutch") {
+    if (g === "n") {
+      return `<sup><em>het</em></sup>&nbsp;${mdToHtml(text)}`;
+    } else {
+      const ana = g === "m" ? "hij" : "zij";
+      return `${mdToHtml(text)}&nbsp;<sub><em>${ana}</em></sub>`;
+    }
+  }
+  return mdToHtml(text);
+}
+
+// ============================================================
+// PoS CSS class
+// ============================================================
+
+function posCssClass(pos) {
+  if (pos === "noun" || pos === "proper noun" || pos === "noun phrase") return "pos-noun";
+  if (pos === "verb" || pos === "verb phrase") return "pos-verb";
+  if (pos === "adjective" || pos === "proper adjective" || pos === "adjective phrase") return "pos-adj";
+  if (pos === "verbal adverb") return "pos-vadv";
+  return "pos-other";
+}
+
+// ============================================================
+// Translation table builder
+// ============================================================
+
+// Show this many images per sense before the "+N more" control.
+// A row's pictures occupy a fixed box, the size one image would take, however
+// many there are — so an illustrated row never grows taller than a plain one.
+// Up to four tile into it; the rest are reachable by expanding.
+const TILE_MAX = 4;
+
+// The expanded view: every image for this row, grouped by sense, with labels
+// and attribution. This is where a word with many pictures is actually read.
+function showGalleryOverlay(senses, heading) {
+  const ov = document.createElement("div");
+  ov.className = "img-overlay";
+
+  const panel = document.createElement("div");
+  panel.className = "gallery-panel";
+  panel.addEventListener("click", e => e.stopPropagation());
+
+  const close = () => ov.remove();
+
+  const bar = document.createElement("div");
+  bar.className = "gallery-panel-bar";
+  if (heading) {
+    const h = document.createElement("div");
+    h.className = "gallery-panel-heading";
+    h.textContent = heading;
+    bar.appendChild(h);
+  }
+  const shut = document.createElement("button");
+  shut.type = "button";
+  shut.className = "gallery-panel-close";
+  shut.textContent = "\u00d7";
+  shut.title = "Close";
+  shut.setAttribute("aria-label", "Close gallery");
+  shut.addEventListener("click", close);
+  bar.appendChild(shut);
+  panel.appendChild(bar);
+
+  const withImages = senses.filter(sn => (sn.images || []).length > 0);
+  const showLabels = withImages.length > 1;
+  withImages.forEach(sense => {
+    if (showLabels && sense.label) {
+      const lab = document.createElement("div");
+      lab.className = "gallery-panel-label";
+      lab.textContent = sense.label;
+      panel.appendChild(lab);
+    }
+    const strip = document.createElement("div");
+    strip.className = "gallery-panel-strip";
+    (sense.images || []).forEach(im => {
+      const fig = document.createElement("figure");
+      const a = document.createElement("a");
+      a.href = im.source_page || im.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      const img = document.createElement("img");
+      img.src = im.url;
+      img.alt = im.word || "";
+      img.loading = "lazy";
+      a.appendChild(img);
+      fig.appendChild(a);
+      fig.appendChild(buildImageCredit(im));
+      if (im.word) {
+        const cap = document.createElement("figcaption");
+        cap.className = "gallery-panel-caption";
+        cap.textContent = convertScript(im.word);
+        fig.appendChild(cap);
+      }
+      strip.appendChild(fig);
+    });
+    panel.appendChild(strip);
+  });
+
+  ov.appendChild(panel);
+  ov.addEventListener("click", close);
+  document.addEventListener("keydown", function esc(e) {
+    if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); }
+  });
+  document.body.appendChild(ov);
+}
+
+// "Artist · CC BY-SA 4.0 · source" (PD/CC0: "Public domain · source"); a
+// missing field is left out, so the source link is always there. Artist text
+// is plain text from build_image_rows, set via textContent.
+function buildImageCredit(im) {
+  // A div: the figure's one <figcaption> is the word caption.
+  const cap = document.createElement("div");
+  cap.className = "gallery-panel-credit";
+  const parts = [];
+  if (im.artist && !im.public_domain) parts.push(document.createTextNode(im.artist));
+  if (im.license) {
+    const label = im.public_domain && im.license !== "CC0" ? uiText("ui.public_domain", "Public domain") : im.license;
+    if (im.license_url) {
+      const a = document.createElement("a");
+      a.href = im.license_url; a.target = "_blank"; a.rel = "noopener license";
+      a.textContent = label;
+      parts.push(a);
+    } else {
+      parts.push(document.createTextNode(label));
+    }
+  }
+  if (im.source_page) {
+    const a = document.createElement("a");
+    a.href = im.source_page; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = uiText("ui.image_source", "source");
+    parts.push(a);
+  }
+  parts.forEach((node, i) => {
+    if (i) cap.appendChild(document.createTextNode(" · "));
+    cap.appendChild(node);
+  });
+  return cap;
+}
+
+// The compact tile. One image fills the box; two split it; three or more grid
+// into it, with a "+N" badge when there are more than fit. Clicking anywhere
+// opens the full gallery.
+function buildImageTile(senses, heading) {
+  const images = senses.reduce((acc, sn) => acc.concat(sn.images || []), []);
+  if (images.length === 0) return null;
+
+  const tile = document.createElement("div");
+  const shown = Math.min(images.length, TILE_MAX);
+  tile.className = `img-tile n${shown}`;
+  tile.title = images.length > 1
+    ? `${images.length} images — click to expand`
+    : "click to expand";
+
+  images.slice(0, TILE_MAX).forEach((im, i) => {
+    const cell = document.createElement("span");
+    cell.className = "img-tile-cell";
+    const img = document.createElement("img");
+    img.src = im.url;
+    img.alt = "";
+    img.loading = "lazy";
+    cell.appendChild(img);
+    // Any overflow is announced on the last visible cell.
+    const hidden = images.length - TILE_MAX;
+    if (hidden > 0 && i === TILE_MAX - 1) {
+      const badge = document.createElement("span");
+      badge.className = "img-tile-badge";
+      badge.textContent = `+${hidden}`;
+      cell.appendChild(badge);
+    }
+    tile.appendChild(cell);
+  });
+
+  // Credits live in the gallery; the tile says where to find them.
+  const credit = document.createElement("span");
+  credit.className = "img-tile-credit";
+  credit.textContent = uiText("ui.image_credits", "credits");
+  tile.appendChild(credit);
+  tile.title += " · " + uiText("ui.image_credits_hint", "image credits in the gallery");
+
+  tile.addEventListener("click", () => showGalleryOverlay(senses, heading));
+  return tile;
+}
+
+// Does this word have any images at all? Used to decide whether the table
+// grows an image column -- most words have none and must look untouched.
+function hasAnyImages(data) {
+  const groups = (data.translations && data.translations.pos_groups) || [];
+  return groups.some(g => (g.image_senses || []).some(sn => (sn.images || []).length > 0)) ||
+         (data.image_senses || []).some(sn => (sn.images || []).length > 0);
+}
+
+// The image cell for one PoS row. The gloss is not repeated here -- it is in
+// the English cell of this same row, which is the whole point of putting the
+// pictures in the table.
+function buildImageCell(pg, data, cssClass) {
+  const td = document.createElement("td");
+  td.className = `cell-images ${cssClass}`;
+  const senses = (pg.image_senses || []).filter(sn => (sn.images || []).length > 0);
+  if (senses.length === 0) {
+    td.innerHTML = "<span style='color:var(--color-muted)'>—</span>";
+    return td;
+  }
+  const heading = `${data.word} — ${grammarLabel(pg.pos, selectedLangs[0] || "English")}` +
+    (pg.register ? ` (${pg.register})` : "");
+  const blocks = buildImageTile(senses, heading);
+  // The flag is on the sense, so only a row holding an explicit sense is
+  // covered: melon's fruit stays visible, its vulgar sense would not.
+  if (senses.some(sn => sn.nsfw)) {
+    // The cover has to hide every picture in the cell, not just the first.
+    const det = document.createElement("details");
+    det.className = "nsfw-wrap";
+    const sum = document.createElement("summary");
+    sum.textContent = "⚠ NSFW image — click to reveal";
+    det.appendChild(sum);
+    det.appendChild(blocks);
+    td.appendChild(det);
+  } else {
+    td.appendChild(blocks);
+  }
+  return td;
+}
+
+function buildTransTable(data) {
+  const { has_verbs, pos_groups } = data.translations;
+  // Globasa is a UI-only language — exclude it from translation table columns
+  const tableLangs = selectedLangs.filter(l => l !== "Globasa");
+  const langs = tableLangs.length > 0 ? tableLangs : ["German"];
+
+  // Use the actual first selected language (including Globasa) for UI/grammar labels
+  const firstLang = selectedLangs.length > 0 ? selectedLangs[0] : langs[0];
+  const isRTL = RTL_LANGS.has(firstLang);
+
+  const table = document.createElement("table");
+  table.className = "trans-table";
+  if (isRTL) table.setAttribute("dir", "rtl");
+
+  // Header row
+  const thead = table.createTHead();
+  const hrow = thead.insertRow();
+
+  function makeHeader(text) {
+    const th = document.createElement("th");
+    th.textContent = text;
+    return th;
+  }
+
+  const langHeaders = langs.map(l => {
+    const th = makeHeader(langName(l));
+    const views = LANG_VIEWS[l];
+    if (views) {
+      const sw = document.createElement("span");
+      sw.className = "view-switch";
+      views.forEach(([label, name], i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        b.title = name;
+        if ((langViews[l] || 0) === i) b.classList.add("active");
+        b.setAttribute("aria-pressed", (langViews[l] || 0) === i ? "true" : "false");
+        b.addEventListener("click", () => setView(l, i));
+        sw.appendChild(b);
+      });
+      th.appendChild(sw);
+    }
+    return th;
+  });
+  const posHeaderLabel = makeHeader(uiLabel("pos"));
+  const typeHeaderLabel = makeHeader(uiLabel("type"));
+
+  // Only illustrated words grow an image column; everything else is unchanged.
+  const showImages = hasAnyImages(data);
+
+  // The second column carries a verb's transitivity AND a noun's register
+  // (slang/vulgar/sexual), so it is needed whenever either is present -- a word
+  // like `gigi`, informal-only with no verb, still needs it.
+  const hasRegisters = pos_groups.some(g => g.register);
+  const showTypeCol = has_verbs || hasRegisters;
+
+  // Always append in logical order: PoS, Type, Lang(s), Image
+  // dir="rtl" on the table handles visual reversal for RTL languages
+  hrow.appendChild(posHeaderLabel);
+  if (showTypeCol) hrow.appendChild(typeHeaderLabel);
+  langHeaders.forEach(h => hrow.appendChild(h));
+  if (showImages) hrow.appendChild(makeHeader(uiLabel("image")));
+
+  // Body
+  const tbody = table.createTBody();
+
+  // A sense marked `also_pos` illustrates several parts of speech at once --
+  // a noun that is simply the act of its verb, `awcu` "disappearance /
+  // disappear". Its images are attached to every such group, so consecutive
+  // groups carrying the same share id get ONE image cell spanning their rows
+  // rather than the same photograph printed twice.
+  const shareOf = pg => ((pg.image_senses || []).find(sn => sn.share) || {}).share;
+  const imageSpan = pos_groups.map(() => 1);
+  const imageSkip = pos_groups.map(() => false);
+  for (let a = 0; a < pos_groups.length; a++) {
+    const id = shareOf(pos_groups[a]);
+    if (!id || imageSkip[a]) continue;
+    let b = a + 1;
+    while (b < pos_groups.length && shareOf(pos_groups[b]) === id) { imageSkip[b] = true; b++; }
+    imageSpan[a] = b - a;
+  }
+
+  // Group consecutive rows sharing a part of speech so the PoS cell can rowspan
+  // them, exactly as the verb rows have always done. A noun's registers are
+  // sub-rows of "Noun" the way transitive/intransitive are sub-rows of "Verb".
+  const runKey = pos => (pos === "verb" || pos === "verb phrase") ? "verb" : pos;
+
+  let i = 0;
+  while (i < pos_groups.length) {
+    const key = runKey(pos_groups[i].pos);
+    const run = [];
+    const runAt = [];
+    while (i < pos_groups.length && runKey(pos_groups[i].pos) === key) {
+      runAt.push(i);
+      run.push(pos_groups[i]);
+      i++;
+    }
+    const cssClass = posCssClass(run[0].pos);
+    // Nothing to say in the type column for this run: let the PoS cell span it,
+    // which is how a plain noun row has always looked.
+    const runHasType = run.some(g => g.verb_type || g.register);
+
+    run.forEach((pg, k) => {
+      const tr = tbody.insertRow();
+
+      if (k === 0) {
+        const tdPos = document.createElement("td");
+        tdPos.className = `cell-pos ${cssClass}`;
+        tdPos.textContent = grammarLabel(key, firstLang);
+        if (run.length > 1) tdPos.rowSpan = run.length;
+        if (showTypeCol && !runHasType) tdPos.colSpan = 2;
+        tr.appendChild(tdPos);
+      }
+
+      if (showTypeCol && runHasType) {
+        const tdType = document.createElement("td");
+        tdType.className = `cell-verbtype ${cssClass}`;
+        tdType.textContent = pg.verb_type
+          ? verbTypeLabel(pg.verb_type, firstLang)
+          : (pg.register || "");
+        tr.appendChild(tdType);
+      }
+
+      langs.forEach(lang => {
+        tr.appendChild(buildLangCell(pg, lang, cssClass));
+      });
+      if (showImages && !imageSkip[runAt[k]]) {
+        const td = buildImageCell(pg, data, cssClass);
+        if (imageSpan[runAt[k]] > 1) td.rowSpan = imageSpan[runAt[k]];
+        tr.appendChild(td);
+      }
+    });
+  }
+
+  return table;
+}
+
+function buildLangCell(pg, lang, cssClass) {
+  const td = document.createElement("td");
+  td.className = `cell-trans ${cssClass}`;
+  td.dir = RTL_LANGS.has(lang) ? "rtl" : "ltr";
+
+  const items = viewedItems(pg, lang);
+  if (items.length === 0) {
+    td.innerHTML = "<span style='color:var(--color-muted)'>—</span>";
+    return td;
+  }
+
+  // Flatten: split items that contain commas into separate sub-items
+  const flat = [];
+  items.forEach(item => {
+    const parts = item.text.split(/,\s*/);
+    parts.forEach(p => {
+      if (p) flat.push({text: p.trim(), gender: item.gender, variety: item.variety, varietyName: item.varietyName});
+    });
+  });
+
+  flat.forEach((item, i) => {
+    const span = document.createElement("span");
+    span.className = "trans-item";
+    span.innerHTML = renderGenderedWord(item.text, item.gender, lang);
+    if (item.variety) {
+      const tag = document.createElement("sup");
+      tag.className = "variety-tag";
+      tag.textContent = item.variety;
+      tag.title = item.varietyName;
+      span.appendChild(tag);
+    }
+    td.appendChild(span);
+  });
+  return td;
+}
+
+// ============================================================
+// Mini translation table (single language, no header, compact)
+// Used for tag browser items and derived word previews
+// ============================================================
+
+// Short PoS abbreviations for compact display
+const POS_ABBREV = {
+  "noun": "n", "proper noun": "n.pr", "verb": "v", "verb phrase": "v.phr",
+  "adjective": "adj", "proper adjective": "adj.pr", "verbal adverb": "v.adv",
+  "adverb": "adv", "interjection": "interj", "pronoun": "pron",
+  "number": "num", "preposition": "prep", "phrasal preposition": "prep.phr",
+  "prepositional phrase": "prep.phr", "postposition": "postp",
+  "conjunction": "conj", "phrasal conjunction": "conj.phr",
+  "conjunction phrase": "conj.phr", "determiner": "det", "particle": "part",
+  "prefix": "pfx", "phrase": "phr", "noun phrase": "n.phr",
+  "adjective phrase": "adj.phr", "phrasal adverb": "adv.phr",
+  "possessive pronoun": "poss.pron", "possessive adjective": "poss.adj",
+};
+
+function buildMiniTransTable(data) {
+  const { has_verbs, pos_groups } = data.translations;
+  // Use only the first non-Globasa display language
+  const tableLangs = selectedLangs.filter(l => l !== "Globasa");
+  const lang = tableLangs.length > 0 ? tableLangs[0] : "English";
+  const firstLang = selectedLangs.length > 0 ? selectedLangs[0] : lang;
+
+  const table = document.createElement("table");
+  table.className = "trans-table mini-trans";
+  if (RTL_LANGS.has(firstLang)) table.setAttribute("dir", "rtl");
+
+  // No header row — keep it compact
+  const tbody = table.createTBody();
+
+  let i = 0;
+  while (i < pos_groups.length) {
+    const pg = pos_groups[i];
+    const cssClass = posCssClass(pg.pos);
+
+    if (pg.pos === "verb" || pg.pos === "verb phrase") {
+      let verbRows = [];
+      let j = i;
+      while (j < pos_groups.length && (pos_groups[j].pos === "verb" || pos_groups[j].pos === "verb phrase")) {
+        verbRows.push(pos_groups[j]);
+        j++;
+      }
+      verbRows.forEach((vg, vi) => {
+        const tr = tbody.insertRow();
+        if (vi === 0) {
+          const tdPos = document.createElement("td");
+          tdPos.className = `cell-pos ${cssClass}`;
+          tdPos.rowSpan = verbRows.length;
+          tdPos.textContent = POS_ABBREV["verb"] || "v";
+          tr.appendChild(tdPos);
+        }
+        tr.appendChild(buildLangCell(vg, lang, cssClass));
+      });
+      i = j;
+    } else {
+      const tr = tbody.insertRow();
+      const tdPos = document.createElement("td");
+      tdPos.className = `cell-pos ${cssClass}`;
+      tdPos.textContent = POS_ABBREV[pg.pos] || pg.pos;
+      tr.appendChild(tdPos);
+      tr.appendChild(buildLangCell(pg, lang, cssClass));
+      i++;
+    }
+  }
+  return table;
+}
+
+// ============================================================
+// Render full result
+// ============================================================
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function mdToHtml(s) {
+  // Escape HTML first, then convert _text_ to <em>text</em>
+  return escHtml(s).replace(/_((?:(?!_).)+)_/g, "<em>$1</em>");
+}
+
+function buildExampleItem(ex, data, prefCodes) {
+  const item = document.createElement("div");
+  item.className = "example-item";
+  const isGlobasaMode = selectedLangs.includes("Globasa");
+  const glbDiv = document.createElement("div");
+  glbDiv.className = "example-glb";
+  const glossary = isGlobasaMode ? {} : (data.word_glossary || {});
+  glbDiv.innerHTML = buildGlobExample(ex.glb_seg, data.word, glossary);
+  item.appendChild(glbDiv);
+  const trans = ex.translations || {};
+  const aligns = ex.alignments || {};
+  const targetWord = data.word.toLowerCase();
+  for (const code of prefCodes) {
+    if (trans[code]) {
+      const transDiv = document.createElement("div");
+      transDiv.className = "example-trans";
+      const displayLang = TMX_TO_LANG[code] || code;
+      if (prefCodes.length > 1) {
+        const langTag = document.createElement("span");
+        langTag.className = "example-lang-tag";
+        langTag.textContent = langName(displayLang) + ": ";
+        transDiv.appendChild(langTag);
+      }
+      const langAlign = aligns[code] || {};
+      if (isGlobasaMode) {
+        const reverseAlign = {};
+        for (const [glbWord, positions] of Object.entries(langAlign)) {
+          for (const pos of positions) {
+            if (!reverseAlign[pos]) reverseAlign[pos] = [];
+            reverseAlign[pos].push(glbWord);
+          }
+        }
+        transDiv.innerHTML += buildTransWithGlobasaTooltips(trans[code], reverseAlign, targetWord);
+      } else {
+        const alignedPositions = new Set(langAlign[targetWord] || []);
+        if (alignedPositions.size > 0) {
+          transDiv.innerHTML += buildAlignedTranslation(trans[code], alignedPositions);
+        } else {
+          transDiv.appendChild(document.createTextNode(trans[code]));
+        }
+      }
+      item.appendChild(transDiv);
+    }
+  }
+  if (ex.context) {
+    const srcDiv = document.createElement("div");
+    srcDiv.className = "example-source";
+    srcDiv.textContent = "\u2014 " + ex.context;
+    item.appendChild(srcDiv);
+  }
+  return item;
+}
+
+function renderResult(data) {
+  document.getElementById("landing").classList.add("hidden");
+  document.getElementById("result").style.display = "block";
+
+  // --- 1. Heading ---
+  const headDiv = document.getElementById("wordHeading");
+  headDiv.innerHTML = "";
+
+  const titleSpan = document.createElement("span");
+  titleSpan.className = "word-title";
+  let gClass = "";
+  if (data.globasa_gender === "te") gClass = "gender-te";
+  else if (data.globasa_gender === "to") gClass = "gender-to";
+  else if (data.globasa_gender === "mante") gClass = "gender-mante";
+  else if (data.globasa_gender === "femte") gClass = "gender-femte";
+  titleSpan.innerHTML = gClass
+    ? `<span class="${gClass}">${escHtml(convertScript(data.word))}</span>`
+    : escHtml(convertScript(data.word));
+  headDiv.appendChild(titleSpan);
+
+  if (data.wordclass) {
+    const wcSpan = document.createElement("span");
+    wcSpan.className = "word-class";
+    wcSpan.textContent = `[${data.wordclass}]`;
+    headDiv.appendChild(wcSpan);
+  }
+
+  // Anaphor labels
+  if (data.globasa_gender) {
+    const ANAPHOR_INFO = {
+      "te":    {label: "te", title: "3rd person animate (he/she/it [living])"},
+      "to":    {label: "to", title: "3rd person inanimate (it)"},
+      "mante": {label: "mante", title: "masculine (he)"},
+      "femte": {label: "femte", title: "feminine (she)"},
+    };
+    // Parse: "te", "to", "te, to", "to, te", "mante", "femte"
+    const parts = data.globasa_gender.split(/[,.]/).map(s => s.trim()).filter(s => s);
+    parts.forEach(p => {
+      const info = ANAPHOR_INFO[p];
+      if (info) {
+        const lbl = document.createElement("span");
+        lbl.className = `anaphor-label anaphor-${p}`;
+        lbl.textContent = info.label;
+        lbl.title = info.title;
+        headDiv.appendChild(lbl);
+      }
+    });
+  }
+
+  if (data.has_pronunciation) {
+    // Hector's recordings, except a synthesized lesson's (17): say which, and
+    // never let a synthesized voice pass as his.
+    const synth = data.pronunciation_voice === "synthesized";
+    const btn = document.createElement("button");
+    btn.className = "btn-audio";
+    btn.title = synth ? "Play pronunciation: a synthesized voice (lesson 17), not Hector"
+                      : "Play Hector's pronunciation";
+    btn.textContent = synth ? "🔊 synthesized" : "🔊";
+    btn.addEventListener("click", () => {
+      const au = document.getElementById("pronAudio");
+      au.src = `/audio/${encodeURIComponent(data.pronunciation_file || data.word)}.ogg`;
+      au.play();
+    });
+    headDiv.appendChild(btn);
+  }
+
+  // --- 2. Images with no part of speech to sit on ---
+  // Illustrated PoS rows carry their pictures inside the translation table, so
+  // each gloss is printed once. Only images whose `pos` is unassigned land here.
+  const imgSection = document.getElementById("imageSection");
+  imgSection.innerHTML = "";
+  const loose = (data.image_senses || []).filter(sn => (sn.images || []).length > 0);
+  if (loose.length > 0) {
+    const wrap = document.createElement("div");
+    wrap.className = "word-image-wrap";
+    wrap.appendChild(buildImageTile(loose, data.word));
+    if (data.nsfw) {
+      const det = document.createElement("details");
+      det.className = "nsfw-wrap";
+      const sum = document.createElement("summary");
+      sum.textContent = "⚠ NSFW image — click to reveal";
+      det.appendChild(sum);
+      det.appendChild(wrap);
+      imgSection.appendChild(det);
+    } else {
+      imgSection.appendChild(wrap);
+    }
+  }
+
+  // --- 3. Translation table ---
+  const transSection = document.getElementById("transSection");
+  transSection.innerHTML = "";
+  if (data.translations && data.translations.pos_groups && data.translations.pos_groups.length > 0) {
+    transSection.appendChild(buildTransTable(data));
+  }
+
+  // --- 4. Constructions ---
+  renderEngSenses(data);
+  const consSection = document.getElementById("constructionsSection");
+  consSection.innerHTML = "";
+  const cons = data.constructions || [];
+  const filteredCons = cons.filter(c => c.construction);
+  if (filteredCons.length > 0) {
+    consSection.appendChild(document.createElement("hr")).className = "section-rule";
+    const wrap = document.createElement("div");
+    wrap.className = "constructions-section";
+    const h = document.createElement("div");
+    h.className = "section-heading";
+    h.textContent = uiLabel("constructions");
+    wrap.appendChild(h);
+    filteredCons.forEach(c => {
+      const item = document.createElement("div");
+      item.className = "construction-item";
+
+      // Determine slot type from construction: contains 'na' → verb slot, else noun slot
+      const conText = c.construction;
+      const hasVerbSlot = /\bna\b/.test(conText);
+      const slotLabel = hasVerbSlot ? "ᵛ" : "ⁿ";
+      // Append the slot indicator with the white rectangle ▯
+      const formSpan = document.createElement("span");
+      formSpan.className = "construction-form";
+      formSpan.innerHTML = escHtml(convertScriptSentence(conText)) + ` ▯<span class="slot-label">${slotLabel}</span>`;
+
+      const transSpan = document.createElement("span");
+      transSpan.className = "construction-trans";
+      transSpan.textContent = c.translation || "";
+
+      item.appendChild(formSpan);
+      item.appendChild(transSpan);
+      wrap.appendChild(item);
+    });
+    consSection.appendChild(wrap);
+  }
+
+  // --- 5. Metadata ---
+  const metaSection = document.getElementById("metaSection");
+  metaSection.innerHTML = "";
+  const hasMeta = (data.synonyms && data.synonyms.length > 0) ||
+                  (data.antonyms && data.antonyms.length > 0) ||
+                  (data.tags && data.tags.length > 0) ||
+                  data.category;
+  if (hasMeta) {
+    metaSection.appendChild(document.createElement("hr")).className = "section-rule";
+    const wrap = document.createElement("div");
+    wrap.className = "meta-section";
+
+    if (data.synonyms && data.synonyms.length > 0) {
+      wrap.appendChild(makeMetaRow(uiLabel("synonyms"),
+        data.synonyms.map(w => `<a href="#" class="word-link" data-word="${escHtml(w)}">${escHtml(convertScript(w))}</a>`).join(", ")));
+    }
+    if (data.antonyms && data.antonyms.length > 0) {
+      wrap.appendChild(makeMetaRow(uiLabel("antonyms"),
+        data.antonyms.map(w => `<a href="#" class="word-link" data-word="${escHtml(w)}">${escHtml(convertScript(w))}</a>`).join(", ")));
+    }
+    if (data.tags && data.tags.length > 0) {
+      const tagHtml = data.tags.map(t =>
+        `<a href="#" class="chip tag-link" data-tag="${escHtml(t)}">${escHtml(t)}</a>`
+      ).join(" ");
+      wrap.appendChild(makeMetaRow(uiLabel("tags"), tagHtml));
+    }
+    if (data.category) {
+      const catKey = "cat." + data.category.replace(/ /g, "_");
+      const catLabel = uiLabel(catKey) || data.category;
+      wrap.appendChild(makeMetaRow(uiLabel("category"), escHtml(catLabel)));
+    }
+    metaSection.appendChild(wrap);
+
+    // Attach click handlers to word links
+    metaSection.querySelectorAll(".word-link").forEach(a => {
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        const w = a.textContent.trim();
+        glbInput.value = w; transInput.value = "";
+        doLookup(w);
+      });
+    });
+    // Attach click handlers to tag links
+    metaSection.querySelectorAll(".tag-link").forEach(a => {
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        browseTag(a.dataset.tag);
+      });
+    });
+  }
+
+  // --- 6. Etymology ---
+  const etymSection = document.getElementById("etymologySection");
+  etymSection.innerHTML = "";
+  if (data.etymology) {
+    const wrap = document.createElement("div");
+    wrap.className = "etymology-section";
+    const h = document.createElement("div");
+    h.className = "section-heading";
+    h.textContent = uiLabel("etymology");
+    // Detect compound etymology: "word1 + word2 + ..." (no language names/parens)
+    const isCompound = /^-?[a-zA-ZğüşıöçĞÜŞİÖÇ]+(\s*\+\s*-?[a-zA-ZğüşıöçĞÜŞİÖÇ]+)+$/.test(data.etymology.trim());
+
+    wrap.appendChild(h);
+
+    if (isCompound) {
+      const compDiv = document.createElement("div");
+      compDiv.className = "etymology-compound";
+      data.etymology.split("+").forEach((part, i) => {
+        if (i > 0) {
+          const plus = document.createElement("span");
+          plus.className = "etym-plus";
+          plus.textContent = " + ";
+          compDiv.appendChild(plus);
+        }
+        const w = part.trim();
+        const a = document.createElement("a");
+        a.href = "#";
+        a.className = "word-link";
+        a.textContent = convertScript(w);
+        a.addEventListener("click", e => {
+          e.preventDefault();
+          glbInput.value = w.replace(/^-/, ""); transInput.value = "";
+          doLookup(w.replace(/^-/, ""));
+        });
+        compDiv.appendChild(a);
+      });
+      wrap.appendChild(compDiv);
+    } else {
+      // Multi-language etymology: split on ", " outside parentheses
+      // Format: "Arabisa (إنسان "iinsan"), Turkisa (insan)"
+      const parts = [];
+      let depth = 0, cur = "";
+      for (const ch of data.etymology) {
+        if (ch === "(") depth++;
+        if (ch === ")") depth--;
+        if (ch === "," && depth === 0) {
+          parts.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.trim()) parts.push(cur.trim());
+
+      const tbl = document.createElement("table");
+      tbl.className = "etymology-table";
+      parts.forEach(part => {
+        const m = part.match(/^(\S+)\s*(.*)/);
+        if (!m) return;
+        const tr = document.createElement("tr");
+        const tdLang = document.createElement("td");
+        tdLang.className = "etym-lang";
+        tdLang.textContent = etymLangName(m[1]);
+        const tdVal = document.createElement("td");
+        tdVal.className = "etym-val";
+        tdVal.textContent = (m[2] || "").replace(/^\(/, "").replace(/\)$/, "").trim();
+        tr.appendChild(tdLang);
+        tr.appendChild(tdVal);
+        tbl.appendChild(tr);
+      });
+      wrap.appendChild(tbl);
+    }
+    etymSection.appendChild(wrap);
+  }
+
+  // --- 7. Derived words ---
+  const derivedSection = document.getElementById("derivedSection");
+  derivedSection.innerHTML = "";
+  if (data.derived_words && data.derived_words.length > 0) {
+    derivedSection.appendChild(document.createElement("hr")).className = "section-rule";
+    const wrap = document.createElement("div");
+    wrap.className = "derived-section";
+    const headerRow = document.createElement("div");
+    headerRow.style.display = "flex";
+    headerRow.style.alignItems = "center";
+    headerRow.style.gap = "0.3rem";
+    headerRow.style.flexWrap = "wrap";
+    const h = document.createElement("span");
+    h.className = "section-heading";
+    h.style.marginBottom = "0";
+    h.textContent = uiLabel("derived_words") + ":";
+    headerRow.appendChild(h);
+    const toggleBtn = makeToggleBtn();
+    headerRow.appendChild(toggleBtn);
+    // Inline word links (always visible)
+    data.derived_words.forEach(w => {
+      const a = document.createElement("a");
+      a.href = "#";
+      a.className = "derived-link-inline";
+      a.textContent = convertScript(w);
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        glbInput.value = w; transInput.value = "";
+        doLookup(w);
+      });
+      headerRow.appendChild(a);
+    });
+    wrap.appendChild(headerRow);
+    // Expandable translation tables for each derived word
+    const detailsBody = document.createElement("div");
+    detailsBody.className = "collapsible-body derived-details";
+    let detailsLoaded = false;
+    toggleBtn.addEventListener("click", () => {
+      toggleCollapsible(toggleBtn, detailsBody);
+      if (!detailsLoaded) {
+        detailsLoaded = true;
+        loadDerivedDetails(data.derived_words, detailsBody);
+      }
+    });
+    wrap.appendChild(detailsBody);
+    derivedSection.appendChild(wrap);
+  }
+
+  // --- 8. Examples ---
+  const exSection = document.getElementById("examplesSection");
+  exSection.innerHTML = "";
+  const examples = data.examples || [];
+  if (examples.length > 0) {
+    exSection.appendChild(document.createElement("hr")).className = "section-rule";
+    const wrap = document.createElement("div");
+    wrap.className = "examples-section";
+    const headerRow = document.createElement("div");
+    headerRow.style.display = "flex";
+    headerRow.style.alignItems = "center";
+    headerRow.style.gap = "0.3rem";
+    const h = document.createElement("span");
+    h.className = "section-heading";
+    h.style.marginBottom = "0";
+    h.textContent = uiLabel("example_sentences") + ":";
+    headerRow.appendChild(h);
+    const exToggle = makeToggleBtn();
+    headerRow.appendChild(exToggle);
+    wrap.appendChild(headerRow);
+    const exBody = document.createElement("div");
+    exBody.className = "collapsible-body";
+
+    // Map selected viewer languages to TMX codes
+    const prefCodes = selectedLangs
+      .map(l => LANG_TO_TMX[l])
+      .filter(c => c);
+
+    // Sort: favor examples with translations in selected display languages.
+    // Score = count of selected languages that have a translation for this example.
+    // Higher score (both languages) ranks above lower (one language) ranks above zero.
+    const transScore = ex => prefCodes.reduce((n, c) => n + ((ex.translations || {})[c] ? 1 : 0), 0);
+    const sorted = [...examples].sort((a, b) => transScore(b) - transScore(a));
+
+    const MAX_EXAMPLES = 5;
+    const sliced = sorted.slice(0, MAX_EXAMPLES);
+    sliced.forEach((ex, exIdx) => {
+      const item = buildExampleItem(ex, data, prefCodes);
+      // First example always visible; rest go in collapsible body
+      if (exIdx === 0) {
+        wrap.appendChild(item);
+      } else {
+        exBody.appendChild(item);
+      }
+    });
+    if (sliced.length > 1) {
+      wrap.appendChild(exBody);
+      exToggle.addEventListener("click", () => toggleCollapsible(exToggle, exBody));
+    } else {
+      exToggle.style.display = "none";
+    }
+    exSection.appendChild(wrap);
+  }
+
+  // --- 9. Sound effect ---
+  const soundSection = document.getElementById("soundSection");
+  soundSection.innerHTML = "";
+  if (data.sound_effect && data.sound_effect.audio_url) {
+    const wrap = document.createElement("div");
+    wrap.className = "sound-section";
+    const h = document.createElement("div");
+    h.className = "section-heading";
+    h.textContent = uiLabel("sound_effect");
+    const aud = document.createElement("audio");
+    aud.controls = true;
+    aud.src = data.sound_effect.audio_url;
+    aud.preload = "none";
+    const attr = document.createElement("div");
+    attr.className = "sound-attr";
+    if (data.sound_effect.source_url) {
+      attr.innerHTML = `Source: <a href="${escHtml(data.sound_effect.source_url)}" target="_blank" rel="noopener">${escHtml(data.sound_effect.source_url)}</a>`;
+    }
+    wrap.appendChild(h);
+    wrap.appendChild(aud);
+    wrap.appendChild(attr);
+    soundSection.appendChild(wrap);
+  }
+
+  // --- 10. Menalari link ---
+  const mLink = document.getElementById("menalariLink");
+  mLink.innerHTML = "";
+  mLink.appendChild(document.createElement("hr")).className = "section-rule";
+  const mLinkA = document.createElement("a");
+  mLinkA.href = `https://menalari.globasa.net/eng/lexi/${encodeURIComponent(data.word)}`;
+  mLinkA.target = "_blank";
+  mLinkA.rel = "noopener";
+  mLinkA.textContent = "\uD83D\uDD17 word link";
+  mLink.appendChild(mLinkA);
+}
+
+function makeMetaRow(label, html) {
+  const row = document.createElement("div");
+  row.className = "meta-row";
+  const lbl = document.createElement("span");
+  lbl.className = "meta-label";
+  lbl.textContent = label + ":";
+  const val = document.createElement("span");
+  val.className = "meta-value";
+  val.innerHTML = html;
+  row.appendChild(lbl);
+  row.appendChild(val);
+  return row;
+}
+
+function buildAlignedTranslation(text, alignedPositions) {
+  // Tokenize matching GIZA's tokenization (punctuation split from words)
+  const tokens = text.replace(/([.,:;!?"""()'\u2014\-])/g, ' $1 ').split(/\s+/).filter(t => t);
+  let html = "";
+  tokens.forEach((tok, idx) => {
+    if (idx > 0) html += " ";
+    if (alignedPositions.has(idx)) {
+      html += `<strong>${mdToHtml(tok)}</strong>`;
+    } else {
+      html += mdToHtml(tok);
+    }
+  });
+  return html;
+}
+
+function buildTransWithGlobasaTooltips(text, reverseAlign, targetWord) {
+  // In Globasa mode: each translation token gets a tooltip showing the aligned Globasa word(s)
+  // targetWord's aligned tokens are bolded
+  const tokens = text.replace(/([.,:;!?"""()'\u2014\-])/g, ' $1 ').split(/\s+/).filter(t => t);
+  let html = "";
+  tokens.forEach((tok, idx) => {
+    if (idx > 0) html += " ";
+    const glbWords = reverseAlign[idx];
+    const isTarget = glbWords && glbWords.some(w => w === targetWord);
+    const inner = isTarget ? `<strong>${escHtml(tok)}</strong>` : escHtml(tok);
+    if (glbWords && glbWords.length > 0) {
+      const tooltip = glbWords.join(", ");
+      html += `<span title="${escHtml(tooltip)}">${inner}</span>`;
+    } else {
+      html += inner;
+    }
+  });
+  return html;
+}
+
+function pickGloss(glossEntry) {
+  // glossEntry is {lang: gloss} — pick best match for selected languages
+  if (!glossEntry) return "";
+  let raw = "";
+  for (const lang of selectedLangs) {
+    if (glossEntry[lang]) { raw = glossEntry[lang]; break; }
+  }
+  if (!raw) raw = glossEntry["English"] || Object.values(glossEntry)[0] || "";
+  // Strip _markdown_ for plain-text tooltip contexts
+  return raw.replace(/_([^_]+)_/g, "$1");
+}
+
+// Anything that is not a Globasa letter (the server's [a-zğüşıöçA-ZĞÜŞİÖÇ]+).
+// No g flag: .test() must not keep lastIndex between calls.
+const GLB_SEPARATOR_RE = /([^a-zğüşıöçA-ZĞÜŞİÖÇ]+)/;
+
+function buildGlobExample(seg, targetWord, glossary) {
+  // Split into word tokens and whitespace/punctuation, preserving originals
+  const target = targetWord.toLowerCase();
+  const MAX_NGRAM = 5;
+
+  // Split into alternating [word, separator, word, ...] tokens: words are
+  // letter runs, separators everything else. Same tokens as the server's
+  // word_glossary n-grams (re.findall of letter runs in /lookup): splitting on
+  // whitespace alone glued "day/lil" into "daylil", a different headword
+  // (2026-11-28).
+  const parts = seg.split(GLB_SEPARATOR_RE);
+  // Extract just the word tokens with their indices into parts[]
+  const words = []; // [{idx, raw, clean}]
+  parts.forEach((p, i) => {
+    if (p.length > 0 && !GLB_SEPARATOR_RE.test(p)) words.push({idx: i, raw: p, clean: p.toLowerCase()});
+  });
+
+  // Greedy longest-match: mark which word indices are consumed by a phrase
+  // consumed[wordIdx] = {tooltip, phraseLen} or null
+  const consumed = new Array(words.length).fill(null);
+  for (let i = 0; i < words.length; i++) {
+    if (consumed[i]) continue;
+    // Try longest n-gram first
+    for (let n = Math.min(MAX_NGRAM, words.length - i); n >= 1; n--) {
+      const phrase = words.slice(i, i + n).map(w => w.clean).join(" ");
+      const glossEntry = glossary[phrase];
+      if (glossEntry) {
+        const tooltip = pickGloss(glossEntry);
+        if (tooltip) {
+          for (let k = i; k < i + n; k++) {
+            consumed[k] = {tooltip, start: i, len: n};
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  // Build result: iterate over parts[], using consumed[] for word tokens
+  let result = "";
+  let wordIdx = 0;
+  parts.forEach((p, i) => {
+    if (!p) return;
+    if (GLB_SEPARATOR_RE.test(p)) {
+      result += escHtml(p);
+      return;
+    }
+    const clean = p.toLowerCase();
+
+    const info = consumed[wordIdx];
+    const isTarget = clean === target;
+
+    const display = escHtml(convertScript(p));
+    if (info) {
+      // Part of a matched phrase — open span on first word, close on last
+      const isFirst = (wordIdx === info.start);
+      const isLast = (wordIdx === info.start + info.len - 1);
+      if (isFirst) result += `<span title="${escHtml(info.tooltip)}">`;
+      result += isTarget ? `<strong>${display}</strong>` : display;
+      if (isLast) result += `</span>`;
+    } else if (isTarget) {
+      result += `<strong>${display}</strong>`;
+    } else {
+      result += display;
+    }
+    wordIdx++;
+  });
+  return result;
+}
+
+// ============================================================
+// Wiktionary senses marked for the English glosses (menalariExtension.tsv "Eng with
+// Senses"), each linked to its translation table: Wiktionary gives a table the id
+// "Translations-<label, spaces as _>".
+// ============================================================
+
+function wiktionaryTableUrl(eng, label) {
+  const page = encodeURIComponent(eng.replace(/ /g, "_"));
+  // wiktextract appends the table's "— see also …" note to the label; the id has no such tail.
+  const id = label.replace(/\s*[—–]\s*see also\b.*$/, "").trim().replace(/ /g, "_");
+  return `https://en.wiktionary.org/wiki/${page}#Translations-${encodeURIComponent(id)}`;
+}
+
+function renderEngSenses(data) {
+  const section = document.getElementById("engSensesSection");
+  section.innerHTML = "";
+  const entries = (data.eng_senses || []).filter(e => e.senses.length);
+  if (!entries.length) return;
+  section.appendChild(document.createElement("hr")).className = "section-rule";
+  const wrap = document.createElement("div");
+  wrap.className = "eng-senses-section";
+  const h = document.createElement("div");
+  h.className = "section-heading";
+  h.textContent = uiText("ui.wiktionary_senses", "Wiktionary senses");
+  wrap.appendChild(h);
+  entries.forEach(e => {
+    const item = document.createElement("div");
+    item.className = "eng-sense-item";
+    const word = document.createElement("span");
+    word.className = "eng-sense-word";
+    word.textContent = e.eng;
+    item.appendChild(word);
+    e.senses.forEach((label, i) => {
+      if (i) item.appendChild(document.createTextNode(" · "));
+      const a = document.createElement("a");
+      a.href = wiktionaryTableUrl(e.eng, label);
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "eng-sense-label";
+      a.textContent = label;
+      a.title = uiText("ui.wiktionary_table", "Translations in Wiktionary");
+      item.appendChild(a);
+    });
+    wrap.appendChild(item);
+  });
+  section.appendChild(wrap);
+}
+
+// ============================================================
+// Derived word detail loader
+// ============================================================
+
+function loadDerivedDetails(words, container) {
+  const loading = document.createElement("div");
+  loading.className = "derived-loading";
+  loading.textContent = "Loading translations\u2026";
+  container.appendChild(loading);
+
+  // Fetch all derived words in parallel
+  const tableLangs = selectedLangs.filter(l => l !== "Globasa");
+  const langs = tableLangs.length > 0 ? tableLangs : ["English"];
+  const firstLang = selectedLangs.length > 0 ? selectedLangs[0] : langs[0];
+
+  Promise.all(words.map(w =>
+    wvFetch(`/lookup/${encodeURIComponent(w)}`).then(r => r.ok ? r.json() : null).catch(() => null)
+  )).then(results => {
+    loading.remove();
+    results.forEach((dData, i) => {
+      if (!dData || !dData.translations || !dData.translations.pos_groups.length) return;
+      const entry = document.createElement("div");
+      entry.className = "derived-entry";
+      const wordEl = document.createElement("div");
+      wordEl.className = "derived-entry-word";
+      wordEl.textContent = convertScript(words[i]);
+      wordEl.addEventListener("click", () => {
+        glbInput.value = words[i]; transInput.value = "";
+        doLookup(words[i]);
+      });
+      entry.appendChild(wordEl);
+      entry.appendChild(buildMiniTransTable(dData));
+      container.appendChild(entry);
+    });
+  });
+}
+
+// ============================================================
+// Collapsible [+]/[-] helpers
+// ============================================================
+
+function makeToggleBtn() {
+  const btn = document.createElement("button");
+  btn.className = "toggle-btn";
+  btn.textContent = "[+]";
+  btn.title = "Show/hide";
+  return btn;
+}
+
+function toggleCollapsible(btn, body) {
+  const isOpen = body.classList.toggle("open");
+  btn.textContent = isOpen ? "[\u2212]" : "[+]";
+}
+
+// ============================================================
+// Lookup
+// ============================================================
+
+let debounceTimer = null;
+let suggestTimer = null;
+let activeSugIdx = -1;
+let activeInput = null; // tracks which input triggered suggestions
+
+const sugBox = document.getElementById("suggestions");
+const glbInput = document.getElementById("searchGlb");
+const transInput = document.getElementById("searchTrans");
+
+function hideSuggestions() {
+  sugBox.classList.remove("show");
+  sugBox.innerHTML = "";
+  activeSugIdx = -1;
+}
+
+function selectSuggestion(word) {
+  glbInput.value = word;
+  transInput.value = "";
+  hideSuggestions();
+  doLookup(word);
+}
+
+function showSuggestions(items) {
+  sugBox.innerHTML = "";
+  if (items.length === 0) {
+    hideSuggestions();
+    return;
+  }
+  activeSugIdx = -1;
+  items.forEach((item, i) => {
+    const div = document.createElement("div");
+    div.className = "suggestion-item";
+    const wordSpan = document.createElement("span");
+    wordSpan.className = "sug-word";
+    wordSpan.textContent = item.word;
+    div.appendChild(wordSpan);
+    if (item.type === "translation" && item.via) {
+      const viaSpan = document.createElement("span");
+      viaSpan.className = "sug-via";
+      viaSpan.textContent = `\u2190 ${item.via}`;
+      div.appendChild(viaSpan);
+    }
+    div.addEventListener("mousedown", e => {
+      e.preventDefault();
+      selectSuggestion(item.word);
+    });
+    sugBox.appendChild(div);
+  });
+  sugBox.classList.add("show");
+}
+
+function updateActiveSuggestion() {
+  const items = sugBox.querySelectorAll(".suggestion-item");
+  items.forEach((el, i) => {
+    el.classList.toggle("active", i === activeSugIdx);
+  });
+}
+
+function fetchSuggestions(q, mode) {
+  if (q.length < 2) { hideSuggestions(); return; }
+  const langs = selectedLangs.length > 0 ? selectedLangs.join(",") : "English";
+  const modeParam = mode === "trans" ? "&mode=trans" : "";
+  wvFetch(`/suggest?q=${encodeURIComponent(q)}&langs=${encodeURIComponent(langs)}${modeParam}`)
+    .then(r => r.json())
+    .then(items => {
+      if (items.length === 1 && items[0].type === "exact") {
+        hideSuggestions();
+        return;
+      }
+      showSuggestions(items);
+    })
+    .catch(() => hideSuggestions());
+}
+
+function doLookup(word) {
+  word = word.trim();
+  hideSuggestions();
+  document.getElementById("tagBrowser").style.display = "none";
+  if (!word) {
+    document.getElementById("status").textContent = "";
+    document.getElementById("result").style.display = "none";
+    document.getElementById("landing").classList.remove("hidden");
+    return;
+  }
+  document.getElementById("landing").classList.add("hidden");
+  document.getElementById("status").textContent = `Looking up \u201c${word}\u201d\u2026`;
+
+  wvFetch(`/lookup/${encodeURIComponent(word)}`)
+    .then(r => {
+      if (!r.ok) throw new Error(r.status === 404 ? `\u201c${word}\u201d not found.` : `Error ${r.status}`);
+      return r.json();
+    })
+    .then(data => {
+      currentData = data;
+      document.getElementById("status").textContent = "";
+      renderResult(data);
+    })
+    .catch(err => {
+      document.getElementById("status").textContent = err.message || "Lookup failed.";
+      document.getElementById("result").style.display = "none";
+      document.getElementById("landing").classList.add("hidden");
+      fetchSuggestions(word, "glb");
+    });
+}
+
+function browseTag(tag) {
+  // Hide word result and landing, show tag browser
+  document.getElementById("result").style.display = "none";
+  document.getElementById("landing").classList.add("hidden");
+  document.getElementById("status").textContent = "";
+  const browser = document.getElementById("tagBrowser");
+  const heading = document.getElementById("tagBrowserHeading");
+  const wordsDiv = document.getElementById("tagBrowserWords");
+  browser.style.display = "block";
+  heading.textContent = tag;
+  wordsDiv.innerHTML = "<em style='color:var(--color-muted)'>Loading\u2026</em>";
+
+  wvFetch(`/tags/${encodeURIComponent(tag)}`)
+    .then(r => r.ok ? r.json() : Promise.reject("Tag not found"))
+    .then(data => {
+      wordsDiv.innerHTML = "";
+      // Fetch all words in parallel and render mini tables
+      Promise.all(data.words.map(w =>
+        wvFetch(`/lookup/${encodeURIComponent(w)}`).then(r => r.ok ? r.json() : null).catch(() => null)
+      )).then(results => {
+        results.forEach((wData, i) => {
+          const entry = document.createElement("div");
+          entry.className = "derived-entry";
+          const wordEl = document.createElement("div");
+          wordEl.className = "derived-entry-word";
+          wordEl.textContent = convertScript(data.words[i]);
+          wordEl.addEventListener("click", () => {
+            glbInput.value = data.words[i]; transInput.value = "";
+            doLookup(data.words[i]);
+          });
+          entry.appendChild(wordEl);
+          if (wData && wData.translations && wData.translations.pos_groups.length) {
+            entry.appendChild(buildMiniTransTable(wData));
+          }
+          wordsDiv.appendChild(entry);
+        });
+      });
+    })
+    .catch(() => {
+      wordsDiv.innerHTML = "<em style='color:var(--color-muted)'>Failed to load tag.</em>";
+    });
+}
+
+// Search button: prefer Globasa input, fall back to translation input
+document.getElementById("searchBtn").addEventListener("click", () => {
+  clearTimeout(debounceTimer);
+  clearTimeout(suggestTimer);
+  const glbVal = glbInput.value.trim();
+  const transVal = transInput.value.trim();
+  if (glbVal) {
+    doLookup(glbVal);
+  } else if (transVal) {
+    fetchSuggestions(transVal, "trans");
+  }
+});
+
+// Globasa input: direct lookup
+function attachInputEvents(input, mode) {
+  input.addEventListener("input", e => {
+    clearTimeout(debounceTimer);
+    clearTimeout(suggestTimer);
+    activeInput = input;
+    const val = e.target.value.trim();
+    if (mode === "glb") {
+      // Clear the other input
+      transInput.value = "";
+      suggestTimer = setTimeout(() => fetchSuggestions(val, "glb"), 180);
+      debounceTimer = setTimeout(() => doLookup(val), 500);
+    } else {
+      // Translation: show suggestions only, don't auto-lookup
+      glbInput.value = "";
+      suggestTimer = setTimeout(() => fetchSuggestions(val, "trans"), 180);
+    }
+  });
+
+  input.addEventListener("keydown", e => {
+    const items = sugBox.querySelectorAll(".suggestion-item");
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      activeSugIdx = Math.min(activeSugIdx + 1, items.length - 1);
+      updateActiveSuggestion();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      activeSugIdx = Math.max(activeSugIdx - 1, -1);
+      updateActiveSuggestion();
+    } else if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      clearTimeout(suggestTimer);
+      if (activeSugIdx >= 0 && activeSugIdx < items.length) {
+        e.preventDefault();
+        const word = items[activeSugIdx].querySelector(".sug-word").textContent;
+        selectSuggestion(word);
+      } else if (mode === "glb") {
+        doLookup(e.target.value);
+      } else {
+        fetchSuggestions(e.target.value.trim(), "trans");
+      }
+    } else if (e.key === "Escape") {
+      hideSuggestions();
+    }
+  });
+
+  input.addEventListener("blur", () => {
+    setTimeout(hideSuggestions, 150);
+  });
+}
+
+attachInputEvents(glbInput, "glb");
+attachInputEvents(transInput, "trans");
+
+// ============================================================
+// Init
+// ============================================================
+
+selectedLangs = loadLangPref();
+activeScript = loadScriptPref();
+updateDocDirection();
+buildLangSelector();
+buildScriptSelector();
+document.getElementById("searchTrans").dir = "auto";
+
+// Load i18n then auto-lookup if ?word= in URL
+loadI18n().then(() => {
+  buildLangSelector();  // localized names + coverage arrive with i18n
+  buildScriptSelector();  // its label too (showed "ui.script" on the site)
+  const params = new URLSearchParams(location.search);
+  const initWord = params.get("word");
+  if (initWord) {
+    glbInput.value = initWord;
+    doLookup(initWord);
+  }
+});
+</script>
+</body>
+</html>
