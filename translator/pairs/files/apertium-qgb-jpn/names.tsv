@@ -1,0 +1,6 @@
+# Renditions of Japanese names in Globasa, used by jpn→qgb before any transliteration.
+# Japanese<TAB>Globasa[<TAB>note]. The Japanese column is the name as written (トム, 花子)
+# or its kana reading (はなこ). Lines here are shared by everyone using the pair; a translator
+# keeps book- or project-specific choices in their own file(s) and lists them in
+# $JPN_QGB_NAMES (':'-separated, earlier files win over later ones and over this one).
+# To collect the names of a text with proposed renditions:  python3 names.py suggest text.txt

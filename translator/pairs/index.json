@@ -1,0 +1,302 @@
+{
+ "version": "260ee252a08f",
+ "modes": [
+  {
+   "mode": "eng-qgb",
+   "label": "English → Globasa",
+   "src": "eng",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "victorian",
+     "kind": "switch",
+     "description": "Victorian English: period senses (presently → soon, queer → strange, …)",
+     "options": [
+      "apartment",
+      "awfully",
+      "curious",
+      "frightfully",
+      "presently",
+      "purpose",
+      "queer"
+     ]
+    },
+    {
+     "id": "eng_variety",
+     "kind": "choice",
+     "description": "English variety of the input: British (GB), American (US) or Victorian",
+     "options": [
+      "GB",
+      "US",
+      "Victorian"
+     ]
+    },
+    {
+     "id": "story",
+     "kind": "switch",
+     "description": "Story mode: narrative past without \"le\"",
+     "options": []
+    },
+    {
+     "id": "gender",
+     "kind": "switch",
+     "description": "Gendered pronouns: he/she as mante/femte",
+     "options": []
+    },
+    {
+     "id": "legal",
+     "kind": "switch",
+     "description": "Legal register (legislation, declarations)",
+     "options": []
+    }
+   ],
+   "neural": [
+    "ENG_QGB_NEURAL",
+    "QGB_NEURAL"
+   ],
+   "litbank": true,
+   "needs": [],
+   "bytes": 3595134
+  },
+  {
+   "mode": "qgb-eng",
+   "label": "Globasa → English",
+   "src": "qgb",
+   "tgt": "eng",
+   "prefs": [
+    {
+     "id": "eng_variety",
+     "kind": "choice",
+     "description": "English variety: British (GB) or American (US)",
+     "options": [
+      "GB",
+      "US"
+     ]
+    }
+   ],
+   "neural": [],
+   "litbank": false,
+   "needs": [],
+   "bytes": 1965318
+  },
+  {
+   "mode": "nld-qgb",
+   "label": "Dutch → Globasa",
+   "src": "nld",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "story",
+     "kind": "switch",
+     "options": [],
+     "description": "Story mode: narrative past without \"le\""
+    }
+   ],
+   "neural": [
+    "QGB_NEURAL"
+   ],
+   "litbank": false,
+   "needs": [],
+   "bytes": 1866561
+  },
+  {
+   "mode": "epo-qgb",
+   "label": "Esperanto → Globasa",
+   "src": "epo",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "story",
+     "kind": "switch",
+     "options": [],
+     "description": "Story mode: narrative past without \"le\""
+    }
+   ],
+   "neural": [],
+   "litbank": false,
+   "needs": [],
+   "bytes": 1436041
+  },
+  {
+   "mode": "fra-qgb",
+   "label": "French → Globasa",
+   "src": "fra",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "story",
+     "kind": "switch",
+     "options": [],
+     "description": "Story mode: narrative past without \"le\""
+    }
+   ],
+   "neural": [
+    "FRA_QGB_NEURAL",
+    "QGB_NEURAL"
+   ],
+   "litbank": false,
+   "needs": [],
+   "bytes": 3680191
+  },
+  {
+   "mode": "fra-qgb_perf",
+   "label": "French → Globasa (perf)",
+   "src": "fra",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "story",
+     "kind": "switch",
+     "options": [],
+     "description": "Story mode: narrative past without \"le\""
+    }
+   ],
+   "neural": [
+    "FRA_QGB_NEURAL",
+    "QGB_NEURAL"
+   ],
+   "litbank": false,
+   "needs": [],
+   "bytes": 3680191
+  },
+  {
+   "mode": "deu-qgb",
+   "label": "German → Globasa",
+   "src": "deu",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "story",
+     "kind": "switch",
+     "options": [],
+     "description": "Story mode: narrative past without \"le\""
+    }
+   ],
+   "neural": [
+    "QGB_NEURAL"
+   ],
+   "litbank": false,
+   "needs": [],
+   "bytes": 2179850
+  },
+  {
+   "mode": "qgb-nld",
+   "label": "Globasa → Dutch",
+   "src": "qgb",
+   "tgt": "nld",
+   "prefs": [],
+   "neural": [],
+   "litbank": false,
+   "needs": [],
+   "bytes": 1009696
+  },
+  {
+   "mode": "qgb-epo",
+   "label": "Globasa → Esperanto",
+   "src": "qgb",
+   "tgt": "epo",
+   "prefs": [],
+   "neural": [],
+   "litbank": false,
+   "needs": [],
+   "bytes": 1867120
+  },
+  {
+   "mode": "qgb-fra",
+   "label": "Globasa → French",
+   "src": "qgb",
+   "tgt": "fra",
+   "prefs": [],
+   "neural": [],
+   "litbank": false,
+   "needs": [],
+   "bytes": 12894924
+  },
+  {
+   "mode": "qgb-deu",
+   "label": "Globasa → German",
+   "src": "qgb",
+   "tgt": "deu",
+   "prefs": [],
+   "neural": [],
+   "litbank": false,
+   "needs": [],
+   "bytes": 2216886
+  },
+  {
+   "mode": "qgb-spa",
+   "label": "Globasa → Spanish",
+   "src": "qgb",
+   "tgt": "spa",
+   "prefs": [],
+   "neural": [],
+   "litbank": false,
+   "needs": [],
+   "bytes": 3735888
+  },
+  {
+   "mode": "jpn-qgb",
+   "label": "Japanese → Globasa",
+   "src": "jpn",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "story",
+     "kind": "switch",
+     "options": [],
+     "description": "Story mode: narrative past without \"le\""
+    }
+   ],
+   "neural": [],
+   "litbank": false,
+   "needs": [
+    "mecab"
+   ],
+   "bytes": 7091299
+  },
+  {
+   "mode": "jpn-qgb_gender",
+   "label": "Japanese → Globasa (gender)",
+   "src": "jpn",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "story",
+     "kind": "switch",
+     "options": [],
+     "description": "Story mode: narrative past without \"le\""
+    }
+   ],
+   "neural": [],
+   "litbank": false,
+   "needs": [
+    "mecab"
+   ],
+   "bytes": 7093758
+  },
+  {
+   "mode": "spa-qgb",
+   "label": "Spanish → Globasa",
+   "src": "spa",
+   "tgt": "qgb",
+   "prefs": [
+    {
+     "id": "story",
+     "kind": "switch",
+     "options": [],
+     "description": "Story mode: narrative past without \"le\""
+    }
+   ],
+   "neural": [
+    "QGB_NEURAL"
+   ],
+   "litbank": false,
+   "needs": [],
+   "bytes": 2687411
+  }
+ ],
+ "excluded": {
+  "qgb-grc": "corpus pipelines, not text",
+  "Globasa → Japanese": "no Japanese lexicon yet; Japanese → Globasa only"
+ }
+}

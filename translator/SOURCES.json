@@ -1,0 +1,171 @@
+{
+ "built": "2026-11-29T21:20:06Z",
+ "licence": "GPL-3.0-or-later (see LICENSE); the components below keep their own licences",
+ "GlobasaLexiTools": {
+  "repo": "https://github.com/Palaeos/GlobasaLexiTools",
+  "branch": "main",
+  "commit": "ff5c619f262831b03416ea64c52b0553f5f435da",
+  "uncommitted_changes": false
+ },
+ "pairs": {
+  "apertium-qgb": {
+   "repo": "https://github.com/Palaeos/apertium-qgb",
+   "branch": "master",
+   "commit": "4226d8e0479d5c68b0560ee68b44e1479758862e",
+   "uncommitted_changes": false
+  },
+  "apertium-qgb-eng": {
+   "repo": "https://github.com/Palaeos/apertium-qgb-eng",
+   "branch": "master",
+   "commit": "a7c7eeabf4ee9b194b4d486afdc99ba81ecd219b",
+   "uncommitted_changes": false
+  },
+  "apertium-qgb-spa": {
+   "repo": "https://github.com/Palaeos/apertium-qgb-spa",
+   "branch": "master",
+   "commit": "2e3b607c25f2e76dc4d49c949a06a28a23afba61",
+   "uncommitted_changes": false
+  },
+  "apertium-qgb-epo": {
+   "repo": "https://github.com/Palaeos/apertium-qgb-epo",
+   "branch": "master",
+   "commit": "3167bc45567bf1826b37fe6cf3c9ba53050bc073",
+   "uncommitted_changes": false
+  },
+  "apertium-qgb-fra": {
+   "repo": "https://github.com/Palaeos/apertium-qgb-fra",
+   "branch": "master",
+   "commit": "c49e5efdab3e454087028bd9292587a8526d83d7",
+   "uncommitted_changes": false
+  },
+  "apertium-qgb-deu": {
+   "repo": "https://github.com/Palaeos/apertium-qgb-deu",
+   "branch": "master",
+   "commit": "78233fe12de9002c732233086ce21e8837acc0d4",
+   "uncommitted_changes": false
+  },
+  "apertium-qgb-nld": {
+   "repo": "https://github.com/Palaeos/apertium-qgb-nld",
+   "branch": "master",
+   "commit": "bfebcafb80a43d56a11742e0c29eb90b4069a8b6",
+   "uncommitted_changes": false
+  },
+  "apertium-qgb-jpn": {
+   "repo": "https://github.com/Palaeos/apertium-qgb-jpn",
+   "branch": "master",
+   "commit": "6df97d536f04c95d24fa37526dc8a99bdefe5bb3",
+   "uncommitted_changes": false
+  }
+ },
+ "monolingual": {
+  "apertium-eng": {
+   "repo": "https://github.com/Palaeos/apertium-eng",
+   "branch": "main",
+   "commit": "00d78a8ce638d5f8bce0c98399c9261501e8b9e8",
+   "uncommitted_changes": false
+  },
+  "apertium-spa": {
+   "repo": "https://github.com/apertium/apertium-spa",
+   "branch": "master",
+   "commit": "a904c4aba3bb13406ebeb85617c9cc665a582986",
+   "uncommitted_changes": false
+  },
+  "apertium-epo": {
+   "repo": "https://github.com/Palaeos/apertium-epo",
+   "branch": "master",
+   "commit": "73fb7dbc2e3155d0701bd1e40c6220726fe4624d",
+   "uncommitted_changes": false
+  },
+  "apertium-fra": {
+   "repo": "https://github.com/Apertium/apertium-fra",
+   "branch": "master",
+   "commit": "1368ac9cb59eded97a1bd5cae7e8049be2cfbc90",
+   "uncommitted_changes": false
+  },
+  "apertium-deu": {
+   "repo": "https://github.com/Apertium/apertium-deu",
+   "branch": "master",
+   "commit": "69e04192704a10e83d20c1f6008ef1544e542328",
+   "uncommitted_changes": false
+  },
+  "apertium-nld": {
+   "repo": "https://github.com/Apertium/apertium-nld",
+   "branch": "master",
+   "commit": "b429e3b9fbaed116d5cb9cc2b6c4a5bcad94b888",
+   "uncommitted_changes": false
+  },
+  "apertium-jpn": {
+   "repo": "https://github.com/Palaeos/apertium-jpn",
+   "branch": "mecab-hfst-morphology",
+   "commit": "b6f4e2ec43ca5dbd4e6b2ca2314175618f56b47c",
+   "uncommitted_changes": false
+  }
+ },
+ "wasm_tools": {
+  "lttoolbox": {
+   "repo": "https://github.com/apertium/lttoolbox",
+   "commit": "76e6f6f0"
+  },
+  "apertium": {
+   "repo": "https://github.com/apertium/apertium",
+   "commit": "b0e6f61f"
+  },
+  "apertium-lex-tools": {
+   "repo": "https://github.com/apertium/apertium-lex-tools",
+   "commit": "1ccefa62"
+  },
+  "apertium-separable": {
+   "repo": "https://github.com/apertium/apertium-separable",
+   "commit": "18045e4d"
+  },
+  "apertium-anaphora": {
+   "repo": "https://github.com/apertium/apertium-anaphora",
+   "commit": "55b1778e"
+  },
+  "apertium-recursive": {
+   "repo": "https://github.com/apertium/apertium-recursive",
+   "commit": "4cfa84d7"
+  },
+  "cg3": {
+   "repo": "https://github.com/GrammarSoft/cg3",
+   "commit": "5f47afb6"
+  },
+  "libxml2": {
+   "repo": "https://github.com/GNOME/libxml2",
+   "commit": "v2.13.8"
+  },
+  "utfcpp": {
+   "repo": "https://github.com/nemtrif/utfcpp",
+   "commit": "v4.0.6"
+  },
+  "rapidjson": {
+   "repo": "https://github.com/Tencent/rapidjson",
+   "commit": "297637b"
+  },
+  "mecab": {
+   "repo": "https://github.com/taku910/mecab",
+   "commit": "5a7db65"
+  },
+  "emsdk": {
+   "version": "7.0.0"
+  }
+ },
+ "npm": {
+  "pyodide": "314.0.7",
+  "onnxruntime-web": "1.31.1"
+ },
+ "models": {
+  "tagger/en": {
+   "repo": "https://huggingface.co/Paleos/globasa-translator-stanza-en",
+   "revision": "2c7179b7b4b2043d3e8e7979046f93d659cbee95"
+  },
+  "coref/en": {
+   "repo": "https://huggingface.co/Paleos/globasa-translator-litbank-coref",
+   "revision": "743d46a0e1bf28370ee8a0a43d9ad0be5cb3bcf0"
+  },
+  "mecab/ipadic-utf8": {
+   "repo": "https://huggingface.co/Paleos/mecab-ipadic-utf8",
+   "revision": "050e93fe944accb81920902ea84915eb90e3b134"
+  }
+ }
+}

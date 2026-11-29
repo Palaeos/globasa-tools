@@ -1,0 +1,450 @@
+{
+ "mode": "jpn-qgb",
+ "label": "Japanese → Globasa",
+ "src": "jpn",
+ "tgt": "qgb",
+ "needs": [
+  "mecab"
+ ],
+ "steps": [
+  {
+   "tool": "apertium-destxt",
+   "args": [],
+   "cmd": "apertium-destxt"
+  },
+  {
+   "tool": "apertium-normalize",
+   "args": [
+    "/icu/nfcn.nrm"
+   ],
+   "cmd": "apertium-normalize /usr/share/apertium/nfcn.nrm"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/tokenize.py",
+   "args": [
+    "/p/apertium-qgb-jpn/jpn-qgb.automorf-untrimmed.bin"
+   ],
+   "cmd": "python3 '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/tokenize.py' '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.automorf-untrimmed.bin'"
+  },
+  {
+   "tool": "lt-proc",
+   "args": [
+    "-w",
+    "/p/apertium-qgb-jpn/jpn-qgb.automorf-untrimmed.bin"
+   ],
+   "cmd": "lt-proc -w '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.automorf-untrimmed.bin'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/mecab_filter.py",
+   "args": [],
+   "cmd": "python3 '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/mecab_filter.py'"
+  },
+  {
+   "py": "/web/sed.py",
+   "args": [
+    "-e",
+    "s/\\$ \\^\\([。、？！」]\\)/$^\\1/g",
+    "-e",
+    "s/\\(\\^「[^$]*\\$\\) /\\1/g"
+   ],
+   "cmd": "sed -e 's/\\$ \\^\\([。、？！」]\\)/$^\\1/g' -e 's/\\(\\^「[^$]*\\$\\) /\\1/g'"
+  },
+  {
+   "tool": "cg-proc",
+   "args": [
+    "-w",
+    "/p/apertium-qgb-jpn/jpn-qgb.rlx.bin"
+   ],
+   "cmd": "cg-proc -w '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.rlx.bin'"
+  },
+  {
+   "tool": "cg-proc",
+   "args": [
+    "-w",
+    "/p/apertium-qgb-jpn/jpn-qgb.zero.rlx.bin"
+   ],
+   "cmd": "cg-proc -w '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.zero.rlx.bin'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/anaphora_resolve.py",
+   "args": [
+    "--zeros",
+    "--overt"
+   ],
+   "cmd": "python3 '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/anaphora_resolve.py' --zeros --overt"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/qgb-neural.py",
+   "args": [
+    "jpn",
+    "focus"
+   ],
+   "cmd": "python3 -I '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/qgb-neural.py' jpn focus"
+  },
+  {
+   "tool": "cg-proc",
+   "args": [
+    "-w",
+    "-1",
+    "-n",
+    "/p/apertium-qgb-jpn/jpn-qgb.rlx.bin"
+   ],
+   "cmd": "cg-proc -w -1 -n '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.rlx.bin'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/compounds.py",
+   "args": [
+    "/p/apertium-qgb-jpn/apertium-qgb-jpn.qgb-jpn.dix"
+   ],
+   "cmd": "python3 '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/compounds.py' '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/apertium-qgb-jpn.qgb-jpn.dix'"
+  },
+  {
+   "tool": "lsx-proc",
+   "args": [
+    "/p/apertium-qgb-jpn/jpn-qgb.autoseq.bin"
+   ],
+   "cmd": "lsx-proc '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.autoseq.bin'"
+  },
+  {
+   "tool": "apertium-pretransfer",
+   "args": [],
+   "cmd": "apertium-pretransfer"
+  },
+  {
+   "tool": "lt-proc",
+   "args": [
+    "-b",
+    "/p/apertium-qgb-jpn/jpn-qgb.autobil.bin"
+   ],
+   "cmd": "lt-proc -b '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.autobil.bin'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/qgb-neural.py",
+   "args": [
+    "jpn",
+    "manfem"
+   ],
+   "cmd": "python3 -I '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/qgb-neural.py' jpn manfem"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/names.py",
+   "args": [
+    "mark"
+   ],
+   "cmd": "python3 '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/names.py' mark"
+  },
+  {
+   "tool": "lrx-proc",
+   "args": [
+    "-m",
+    "/p/apertium-qgb-jpn/jpn-qgb.autolex.bin"
+   ],
+   "cmd": "lrx-proc -m '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.autolex.bin'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/qgb-break.py",
+   "args": [
+    "mark",
+    "lines"
+   ],
+   "cmd": "python3 -I '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/qgb-break.py' mark lines"
+  },
+  {
+   "tool": "rtx-proc",
+   "args": [
+    "/p/apertium-qgb-jpn/jpn-qgb.rtx.bin"
+   ],
+   "cmd": "rtx-proc '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.rtx.bin'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/qgb-break.py",
+   "args": [
+    "unmark"
+   ],
+   "cmd": "python3 -I '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/qgb-break.py' unmark"
+  },
+  {
+   "tool": "lsx-proc",
+   "args": [
+    "/p/apertium-qgb-jpn/jpn-qgb.revautoseq.bin"
+   ],
+   "cmd": "lsx-proc '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.revautoseq.bin'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/qgb-story.py",
+   "args": [],
+   "cmd": "python3 -I '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/qgb-story.py'"
+  },
+  {
+   "tool": "apertium-wblank-detach",
+   "args": [],
+   "cmd": "apertium-wblank-detach"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/qgb-pregen.py",
+   "args": [
+    "/p/apertium-qgb-jpn/jpn-qgb.autogen.bin"
+   ],
+   "cmd": "python3 -I '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/qgb-pregen.py' '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.autogen.bin'"
+  },
+  {
+   "tool": "apertium-wblank-detach",
+   "args": [],
+   "cmd": "apertium-wblank-detach"
+  },
+  {
+   "tool": "lt-proc",
+   "args": [
+    "-g",
+    "/p/apertium-qgb-jpn/jpn-qgb.autogen.bin"
+   ],
+   "cmd": "lt-proc -g '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.autogen.bin'"
+  },
+  {
+   "tool": "lt-proc",
+   "args": [
+    "-p",
+    "/p/apertium-qgb-jpn/jpn-qgb.autopgen.bin"
+   ],
+   "cmd": "lt-proc -p '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/jpn-qgb.autopgen.bin'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/names.py",
+   "args": [
+    "render"
+   ],
+   "cmd": "python3 '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/names.py' render"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/qgb-neural.py",
+   "args": [
+    "jpn",
+    "render"
+   ],
+   "cmd": "python3 -I '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/qgb-neural.py' jpn render"
+  },
+  {
+   "py": "/web/sed.py",
+   "args": [
+    "-E",
+    "-f",
+    "/p/apertium-qgb-jpn/apertium-qgb-jpn.jpn-qgb.case.sed"
+   ],
+   "cmd": "sed -E -f '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/apertium-qgb-jpn.jpn-qgb.case.sed'"
+  },
+  {
+   "py": "/p/apertium-qgb-jpn/qgb-case.py",
+   "args": [
+    "capitalise"
+   ],
+   "cmd": "python3 -I '/home/paleos/PycharmProjects/GlobasaLexiTools/GlobasaTranslation/apertium-qgb-jpn/qgb-case.py' capitalise"
+  },
+  {
+   "tool": "apertium-retxt",
+   "args": [],
+   "cmd": "apertium-retxt"
+  }
+ ],
+ "files": [
+  {
+   "path": "/p/apertium-qgb-eng/eng.automorf.bin",
+   "url": "files/apertium-qgb-eng/eng.automorf.bin",
+   "size": 921932
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/anaphora_resolve.py",
+   "url": "files/apertium-qgb-jpn/anaphora_resolve.py",
+   "size": 36627
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/apertium-qgb-jpn.jpn-qgb.case.sed",
+   "url": "files/apertium-qgb-jpn/apertium-qgb-jpn.jpn-qgb.case.sed",
+   "size": 491
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/apertium-qgb-jpn.qgb-jpn.dix",
+   "url": "files/apertium-qgb-jpn/apertium-qgb-jpn.qgb-jpn.dix",
+   "size": 746867
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/compounds.py",
+   "url": "files/apertium-qgb-jpn/compounds.py",
+   "size": 5790
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.autobil.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.autobil.bin",
+   "size": 210465
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.autogen.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.autogen.bin",
+   "size": 83920
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.autolex.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.autolex.bin",
+   "size": 150
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.automorf-untrimmed.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.automorf-untrimmed.bin",
+   "size": 2643017
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.autopgen.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.autopgen.bin",
+   "size": 35
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.autoseq.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.autoseq.bin",
+   "size": 288
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.revautoseq.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.revautoseq.bin",
+   "size": 288
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.rlx.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.rlx.bin",
+   "size": 21540
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.rtx.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.rtx.bin",
+   "size": 234832
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn-qgb.zero.rlx.bin",
+   "url": "files/apertium-qgb-jpn/jpn-qgb.zero.rlx.bin",
+   "size": 11252
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn.anaphora.tsv",
+   "url": "files/apertium-qgb-jpn/jpn.anaphora.tsv",
+   "size": 285243
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/jpn.zero.model.json",
+   "url": "files/apertium-qgb-jpn/jpn.zero.model.json",
+   "size": 1408751
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/mecab_filter.py",
+   "url": "files/apertium-qgb-jpn/mecab_filter.py",
+   "size": 10798
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/names.py",
+   "url": "files/apertium-qgb-jpn/names.py",
+   "size": 15562
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/names.tsv",
+   "url": "files/apertium-qgb-jpn/names.tsv",
+   "size": 544
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/qgb-anaphor.tsv",
+   "url": "files/apertium-qgb-jpn/qgb-anaphor.tsv",
+   "size": 60846
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/qgb-break.py",
+   "url": "files/apertium-qgb-jpn/qgb-break.py",
+   "size": 2802
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/qgb-case.py",
+   "url": "files/apertium-qgb-jpn/qgb-case.py",
+   "size": 11023
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/qgb-neural-jpn.py",
+   "url": "files/apertium-qgb-jpn/qgb-neural-jpn.py",
+   "size": 7581
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/qgb-neural.py",
+   "url": "files/apertium-qgb-jpn/qgb-neural.py",
+   "size": 108723
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/qgb-pregen.py",
+   "url": "files/apertium-qgb-jpn/qgb-pregen.py",
+   "size": 11455
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/qgb-story.py",
+   "url": "files/apertium-qgb-jpn/qgb-story.py",
+   "size": 29927
+  },
+  {
+   "path": "/p/apertium-qgb-jpn/tokenize.py",
+   "url": "files/apertium-qgb-jpn/tokenize.py",
+   "size": 16451
+  },
+  {
+   "path": "/p/apertium-qgb/cast_list.py",
+   "url": "files/apertium-qgb/cast_list.py",
+   "size": 13079
+  },
+  {
+   "path": "/p/apertium-qgb/qgb-break.py",
+   "url": "files/apertium-qgb/qgb-break.py",
+   "size": 2802
+  },
+  {
+   "path": "/p/apertium-qgb/qgb-case.py",
+   "url": "files/apertium-qgb/qgb-case.py",
+   "size": 11023
+  },
+  {
+   "path": "/p/apertium-qgb/qgb-kam.py",
+   "url": "files/apertium-qgb/qgb-kam.py",
+   "size": 2116
+  },
+  {
+   "path": "/p/apertium-qgb/qgb-male-nouns.tsv",
+   "url": "files/apertium-qgb/qgb-male-nouns.tsv",
+   "size": 1085
+  },
+  {
+   "path": "/p/apertium-qgb/qgb-neural.py",
+   "url": "files/apertium-qgb/qgb-neural.py",
+   "size": 108723
+  },
+  {
+   "path": "/p/apertium-qgb/qgb-nlp-service.py",
+   "url": "files/apertium-qgb/qgb-nlp-service.py",
+   "size": 8296
+  },
+  {
+   "path": "/p/apertium-qgb/qgb-pregen.py",
+   "url": "files/apertium-qgb/qgb-pregen.py",
+   "size": 11455
+  },
+  {
+   "path": "/p/apertium-qgb/qgb-story.py",
+   "url": "files/apertium-qgb/qgb-story.py",
+   "size": 29927
+  },
+  {
+   "path": "/p/apertium-qgb/qgb_chunks.py",
+   "url": "files/apertium-qgb/qgb_chunks.py",
+   "size": 6588
+  },
+  {
+   "path": "/p/apertium-qgb/qgb_stanza.py",
+   "url": "files/apertium-qgb/qgb_stanza.py",
+   "size": 2573
+  },
+  {
+   "path": "/web/sed.py",
+   "url": "files/_web/sed.py",
+   "size": 6432
+  }
+ ]
+}

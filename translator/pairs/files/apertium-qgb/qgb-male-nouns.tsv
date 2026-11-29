@@ -1,0 +1,57 @@
+# Lexically male person nouns of spa/fra/deu (qgb-neural.py manfem), curated.
+# In these languages the masculine of a gender pair (ami/amie, hermano/hermana, niño/niña,
+# Lehrer/Lehrerin) is the unmarked form: Mon ami -> Misu doste (fra gold), los hermanos =
+# siblings. It keeps man- only where the sexes contrast. Nouns listed here are male by
+# meaning (their female counterpart is another word, or the pair is not generic): they take
+# man- on first mention like English boy/man (Le garçon -> Mannini). Feminine nouns are
+# always marked.
+# lang	lemma
+fra	homme
+fra	garçon
+fra	frère
+fra	père
+fra	papa
+fra	fils
+fra	oncle
+fra	neveu
+fra	mari
+fra	roi
+fra	prince
+fra	empereur
+fra	comte
+fra	duc
+fra	monsieur
+fra	seigneur
+fra	gendre
+fra	moine
+fra	grand-père
+spa	hombre
+spa	varón
+spa	padre
+spa	papá
+spa	marido
+spa	rey
+spa	príncipe
+spa	emperador
+spa	caballero
+spa	yerno
+spa	monje
+spa	fraile
+deu	Mann
+deu	Junge
+deu	Bruder
+deu	Vater
+deu	Papa
+deu	Sohn
+deu	Onkel
+deu	Neffe
+deu	Ehemann
+deu	Herr
+deu	König
+deu	Prinz
+deu	Kaiser
+deu	Graf
+deu	Mönch
+deu	Großvater
+deu	Opa
+deu	Bräutigam
